@@ -1018,6 +1018,8 @@ button:disabled {
 /* A note folded across the middle. MemoryJar.tsx flies it out and opens the flap. */
 .memjar-note {
   position: relative;
+  width: fit-content;
+  min-width: min(100%, 340px);
   max-width: 640px;
   perspective: 1100px;
   transform-origin: 50% 25%; /* the middle of the note while it is folded */
@@ -1050,6 +1052,58 @@ button:disabled {
 .note-back {
   background: linear-gradient(#dfe4e9, #c9d1d9);
   transform: rotateY(180deg);
+}
+
+.ink {
+  display: inline-block;
+  animation: inkIn 0.55s var(--ease) both;
+}
+@keyframes inkIn {
+  from {
+    opacity: 0;
+    filter: blur(5px);
+    transform: translateY(0.22em);
+  }
+}
+.flourish {
+  display: inline-block;
+  width: 1.7em;
+  height: 1.7em;
+  margin: -0.5em 0 -0.5em 0.2em;
+  vertical-align: middle;
+  fill: none;
+  stroke: #c98a2b;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.flourish path {
+  stroke-dasharray: 1 2;
+  opacity: 0;
+  animation: flick 0.95s var(--at) var(--ease);
+}
+.flourish path:nth-child(2) {
+  animation-delay: calc(var(--at) + 50ms);
+}
+.flourish path:nth-child(3) {
+  animation-delay: calc(var(--at) + 100ms);
+}
+.flourish path:nth-child(4) {
+  animation-delay: calc(var(--at) + 150ms);
+}
+/* drawn outward, then gone from the inside out */
+@keyframes flick {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  50% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -1;
+    opacity: 1;
+  }
 }
 
 /* ===================== SMALL SCREENS ===================== */
@@ -1194,7 +1248,9 @@ button:disabled {
   html {
     scroll-behavior: auto;
   }
-  .tree-lights {
+  .tree-lights,
+  .ink,
+  .flourish path {
     animation: none !important;
   }
   .tree-lights {

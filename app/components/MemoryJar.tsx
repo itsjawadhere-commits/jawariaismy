@@ -1,7 +1,7 @@
 'use client';
 /* eslint-disable @next/next/no-img-element */
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { THINGS_I_NOTICED } from '../lib/data/thingsINoticed';
 
 const TOTAL = THINGS_I_NOTICED.length;
@@ -32,6 +32,36 @@ const prefersReducedMotion = () =>
 /** Resolves when the animation ends, and also if it is cancelled. */
 const finished = (animation?: Animation) =>
   animation ? animation.finished.then(() => undefined, () => undefined) : Promise.resolve();
+
+/** The words arrive one by one, like ink, then a few quick strokes burst from the last one. */
+function InkedText({ text }: { text: string }) {
+  const words = text.split(' ');
+  const stagger = Math.min(110, 1400 / words.length); // long notes don't take longer
+  const start = 1950; // ms: the note is out of the jar and nearly open
+  return (
+    <span>
+      {words.map((word, i) => (
+        <Fragment key={i}>
+          {i > 0 && ' '}
+          <span className="ink" style={{ animationDelay: `${start + i * stagger}ms` }}>
+            {word}
+          </span>
+        </Fragment>
+      ))}
+      <svg
+        className="flourish"
+        viewBox="0 0 60 60"
+        aria-hidden="true"
+        style={{ '--at': `${start + words.length * stagger + 180}ms` } as React.CSSProperties}
+      >
+        <path pathLength={1} d="M10 25C12 17 14 11 15 3" />
+        <path pathLength={1} d="M19 28C26 23 33 19 41 14" />
+        <path pathLength={1} d="M24 37C33 34 43 32 54 32" />
+        <path pathLength={1} d="M21 46C28 48 34 51 40 56" />
+      </svg>
+    </span>
+  );
+}
 
 export default function MemoryJar() {
   const orderRef = useRef<number[]>(shuffledOrder(TOTAL));
@@ -185,10 +215,14 @@ export default function MemoryJar() {
         <div className="memjar-note-stage" ref={stageRef} aria-live="polite">
           {pull > 0 && (
             <div className="memjar-note" key={pull} ref={noteRef}>
-              <p className="note-half">{currentText}</p>
+              <p className="note-half">
+                <InkedText text={currentText} />
+              </p>
               {/* the lower half: hinged on the crease, blank on its back */}
               <div className="note-flap" ref={flapRef} aria-hidden="true">
-                <p className="note-half">{currentText}</p>
+                <p className="note-half">
+                <InkedText text={currentText} />
+              </p>
                 <div className="note-back" />
               </div>
             </div>
