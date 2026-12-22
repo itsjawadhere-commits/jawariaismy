@@ -51,7 +51,6 @@ app/
     HoldToReveal.tsx                 Client: press-and-hold progress reveal
     Constellation.tsx                Client: click-to-connect star canvas
     AudioPlayer.tsx                   Client: custom play/pause + progress + time
-    ReservedFrames.tsx                 Client: tap-to-upload polaroids (localStorage, compressed)
     SealedEnvelope.tsx                  Client: time-gated letter (auto-unlocks May 7 2026 3PM PKT,
                                          supports ?preview=1)
     DaysMet.tsx                          Client: "days since we met" counter (hidden until May 7 2026)
