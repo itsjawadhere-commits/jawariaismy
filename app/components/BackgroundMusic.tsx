@@ -1,6 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { isChristmasSeason } from '../lib/christmas';
+
+// December: "Silent Night" (F. X. Gruber, 1818, public domain) as a music box,
+// made for this site. The rest of the year: place your own track at
+// public/music/background-music.mp3.
+const CHRISTMAS_TRACK = '/music/silent-night.mp3';
+const EVERYDAY_TRACK = '/music/background-music.mp3';
 
 const MUSIC_VOLUME = 0.5; // normal background level
 const DUCK_VOLUME = 0.15; // lowered while the home page voice note plays
@@ -44,38 +51,37 @@ export default function BackgroundMusic() {
     fadeFrameRef.current = requestAnimationFrame(step);
   };
 
-  // Start playback on the very first user interaction, per browser autoplay
-  // policy — no attempt to autoplay before that.
+  // Start playback on the first tap, click or key press. Browsers don't count
+  // scrolling or the start of a touch, so keep listening until it really plays.
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
 
+    audio.src = isChristmasSeason() ? CHRISTMAS_TRACK : EVERYDAY_TRACK;
     audio.volume = MUSIC_VOLUME;
     audio.loop = true;
+
+    const events: (keyof WindowEventMap)[] = ['click', 'touchend', 'keydown'];
+    const stopListening = () =>
+      events.forEach((evt) => window.removeEventListener(evt, tryStart));
 
     const tryStart = () => {
       if (startedRef.current) return;
       startedRef.current = true;
-      audio.play().catch(() => {
-        // If it still fails (rare), allow another interaction to retry.
-        startedRef.current = false;
-      });
-      setHasStarted(true);
+      if (duckedRef.current) audio.volume = DUCK_VOLUME;
+      audio.play().then(
+        () => {
+          setHasStarted(true);
+          stopListening();
+        },
+        () => {
+          startedRef.current = false; // not allowed yet, or no track to play
+        }
+      );
     };
 
-    const events: (keyof WindowEventMap)[] = [
-      'pointerdown',
-      'keydown',
-      'touchstart',
-      'wheel',
-    ];
-    events.forEach((evt) =>
-      window.addEventListener(evt, tryStart, { once: true, passive: true })
-    );
-
-    return () => {
-      events.forEach((evt) => window.removeEventListener(evt, tryStart));
-    };
+    events.forEach((evt) => window.addEventListener(evt, tryStart, { passive: true }));
+    return stopListening;
   }, []);
 
   // Duck the music whenever the home page voice note is playing, and restore
@@ -141,8 +147,7 @@ export default function BackgroundMusic() {
 
   return (
     <>
-      {/* Place your track at public/music/background-music.mp3 */}
-      <audio ref={audioRef} src="/music/background-music.mp3" preload="auto" />
+      <audio ref={audioRef} preload="metadata" />
       <button
         type="button"
         className={`music-toggle${hasStarted ? ' visible' : ''}${isMuted ? ' is-muted' : ''}`}
