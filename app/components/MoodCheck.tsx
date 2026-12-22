@@ -3,15 +3,15 @@
 import { useState } from 'react';
 import { MOOD_RESPONSES, type MoodKey } from '../lib/data/moodResponses';
 
-const MOODS: { key: MoodKey; emoji: string; label: string }[] = [
-  { key: 'happy',   emoji: '🍀',  label: 'happy'      },
-  { key: 'sad',     emoji: '🌧',  label: 'sad'        },
-  { key: 'tired',   emoji: '🕊',  label: 'tired'      },
-  { key: 'anxious', emoji: '🍃',  label: 'anxious'    },
-  { key: 'loved',   emoji: '🧸',  label: 'loved'      },
-  { key: 'numb',    emoji: '🌫',  label: 'numb'       },
-  { key: 'silly',   emoji: '🍭',  label: 'silly'      },
-  { key: 'missing', emoji: '💌',  label: 'missing you' },
+const MOODS: { key: MoodKey; label: string }[] = [
+  { key: 'happy', label: 'happy' },
+  { key: 'sad', label: 'sad' },
+  { key: 'tired', label: 'tired' },
+  { key: 'anxious', label: 'anxious' },
+  { key: 'loved', label: 'loved' },
+  { key: 'numb', label: 'numb' },
+  { key: 'silly', label: 'silly' },
+  { key: 'missing', label: 'missing you' },
 ];
 
 export default function MoodCheck() {
@@ -29,12 +29,14 @@ export default function MoodCheck() {
   };
 
   return (
-    <section className="tile full mood-tile">
-      <div>
+    <section className="mood">
+      <div className="mood-ask">
         <h3>how are you feeling</h3>
         <p className="lede">right now, honestly</p>
-        <div className="mood-grid">
-          {MOODS.map(({ key, emoji, label }) => (
+      </div>
+      <div>
+        <div className={`mood-grid${active ? ' answered' : ''}`}>
+          {MOODS.map(({ key, label }) => (
             <button
               key={key}
               type="button"
@@ -42,15 +44,14 @@ export default function MoodCheck() {
               aria-pressed={active === key}
               onClick={() => handleMood(key)}
             >
-              <span aria-hidden="true">{emoji}</span>
               {label}
             </button>
           ))}
         </div>
+        <p id="mood-response" className={visible ? 'show' : ''} aria-live="polite">
+          {response}
+        </p>
       </div>
-      <p id="mood-response" className={visible ? 'show' : ''} aria-live="polite">
-        {response}
-      </p>
     </section>
   );
 }

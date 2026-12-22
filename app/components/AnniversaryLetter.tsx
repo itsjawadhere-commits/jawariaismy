@@ -17,8 +17,8 @@ export default function AnniversaryLetter() {
   if (!show) return null;
 
   return (
-    <section id="anniversary-letter" className="band paper">
-      <div className="letter">
+    <section id="anniversary-letter" className="letter-section">
+      <div className="paper letter">
         <h2>{ANNIVERSARY_HEADING}</h2>
         <div className="letter-body">
           {ANNIVERSARY_LETTER.map((p, i) => (

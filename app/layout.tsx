@@ -1,13 +1,12 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import { gloock, figtree, notoNastaliqUrdu } from './fonts';
+import { newsreader, figtree, notoNastaliqUrdu } from './fonts';
 import TabTitle from './components/TabTitle';
 import Nav from './components/Nav';
 import BackToTop from './components/BackToTop';
 import AmbientParticles from './components/AmbientParticles';
 import SiteFireworks from './components/SiteFireworks';
 import BackgroundMusic from './components/BackgroundMusic';
-import ChristmasLights from './components/ChristmasDecor';
 import { SEASON_SCRIPT } from './lib/christmas';
 
 export const metadata: Metadata = {
@@ -40,18 +39,17 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning // SEASON_SCRIPT sets data-season before hydration
-      className={`${gloock.variable} ${figtree.variable} ${notoNastaliqUrdu.variable}`}
+      className={`${newsreader.variable} ${figtree.variable} ${notoNastaliqUrdu.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: SEASON_SCRIPT }} />
       </head>
       <body>
         <TabTitle />
-        <ChristmasLights />
         <AmbientParticles />
         <SiteFireworks />
-        {children}
         <Nav />
+        {children}
         <BackToTop />
         <BackgroundMusic />
       </body>

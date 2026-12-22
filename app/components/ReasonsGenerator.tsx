@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Arrow from './Arrow';
 import { REASONS } from '../lib/data/reasons';
 
 // A shuffled, stable reading order — same for everyone, so "reason 14 of 204"
@@ -78,7 +79,7 @@ export default function ReasonsGenerator() {
   };
 
   return (
-    <section className="reasons full" ref={sectionRef}>
+    <section className="reasons" ref={sectionRef}>
       <h3>why i love you, jawaria</h3>
       <p id="reason-text" style={{ opacity }}>
         {REASONS[ORDER[index]]}
@@ -91,7 +92,7 @@ export default function ReasonsGenerator() {
           disabled={index === 0}
           aria-label="previous reason"
         >
-          ←
+          <Arrow back />
         </button>
         <button
           type="button"
@@ -100,7 +101,7 @@ export default function ReasonsGenerator() {
           disabled={index === ORDER.length - 1}
           aria-label="next reason"
         >
-          →
+          <Arrow />
         </button>
         <span>{pausedRef.current ? 'lingering' : 'drifting on its own'}</span>
       </div>

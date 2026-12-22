@@ -2,43 +2,41 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+  The site is one night. It opens under the moon of October 6 and the home page
+  ends at sunrise. Everything sits directly on the sky; the only surfaces are
+  things that would really be there: paper, a frosted window, a glass jar.
+*/
+
 /* ===================== TOKENS ===================== */
 :root {
   color-scheme: dark;
-  --ground: #140a0f;
-  --panel: #26121b;
-  --raised: #341a26;
-  --berry: #7d1c30;
-  --berry-deep: #611324;
-  --gold: #e6bf78;
-  --paper: #f7e9e6;
-  --paper-ink: #2c0f19;
-  --cream: #fbf3ec;
+  --night: #0a1424;
+  --night-low: #101f35; /* nearer the horizon */
+  --moonlight: #eef2f6;
+  --lamp: #ffcf8a; /* warm light: tree bulbs, things she has touched */
+  --paper: #eceff2;
+  --paper-ink: #17222f;
+  --berry: #8e1c28;
+  --dawn-ink: #2b1020;
 
   --display: var(--font-display), Georgia, serif;
-  --text: var(--font-text), system-ui, sans-serif;
-  --mono-font: var(--text); /* referenced inside letter markup */
-  --accent-gold: var(--gold);
+  --text: var(--font-display), Georgia, serif;
+  --ui: var(--font-text), system-ui, sans-serif;
 
-  /* per-band colours, overridden by the band tones below */
-  --ink: var(--cream);
-  --soft: color-mix(in srgb, var(--ink) 74%, transparent);
-  --tile: var(--panel);
-  --hot: var(--gold);
+  --ink: var(--moonlight);
+  --soft: color-mix(in srgb, var(--ink) 72%, var(--night));
 
-  --gutter: max(5vw, 20px);
-  --radius: 28px;
-}
+  --gutter: clamp(22px, 6vw, 112px);
+  --gap: clamp(100px, 12vw, 180px); /* between chapters */
+  --step: clamp(72px, 8vw, 120px); /* between pieces inside a chapter */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
-/* December: same layout, evergreen night. Set by app/lib/christmas.ts. */
-html[data-season='christmas'] {
-  --ground: #05110d;
-  --panel: #0c241b;
-  --raised: #143528;
-  --berry: #8e1c28;
-  --berry-deep: #6d121d;
-  --paper: #eaf1ec;
-  --paper-ink: #0b2219;
+  /* names used by the inbox and journal rules at the end of this file */
+  --mono-font: var(--ui);
+  --serif-font: var(--text);
+  --text-color: var(--ink);
+  --accent-gold: var(--lamp);
 }
 
 /* ===================== BASE ===================== */
@@ -49,30 +47,38 @@ html[data-season='christmas'] {
   min-width: 0;
 }
 html {
+  background: var(--night);
   scroll-behavior: smooth;
+  scrollbar-color: #35496a var(--night);
 }
 body {
-  background: var(--ground);
+  position: relative;
+  background: var(--night);
   color: var(--ink);
-  font: 400 1.0625rem/1.6 var(--text);
+  font: 400 1.25rem/1.6 var(--text);
   overflow-x: clip;
 }
 h1,
 h2,
-.figure {
+h3 {
   font-family: var(--display);
-  font-weight: 400;
-  line-height: 1.04;
-  letter-spacing: -0.015em;
+  font-weight: 300;
+  line-height: 1.05;
+  letter-spacing: -0.022em;
   text-wrap: balance;
 }
 h3 {
-  font-size: 1.25rem;
-  font-weight: 600;
-  line-height: 1.3;
+  font-size: clamp(1.7rem, 2.5vw, 2.3rem);
+  font-weight: 400;
+  letter-spacing: -0.012em;
+  line-height: 1.15;
+}
+p {
+  text-wrap: pretty;
 }
 .lede {
   color: var(--soft);
+  margin-top: 0.35rem;
 }
 button {
   font: inherit;
@@ -83,11 +89,12 @@ button:disabled {
   cursor: default;
 }
 :focus-visible {
-  outline: 3px solid var(--hot);
-  outline-offset: 3px;
+  outline: 2px solid var(--lamp);
+  outline-offset: 5px;
+  border-radius: 3px;
 }
 ::selection {
-  background: var(--gold);
+  background: var(--lamp);
   color: var(--paper-ink);
 }
 .urdu {
@@ -98,111 +105,115 @@ button:disabled {
   line-height: 2.3;
 }
 
-#main-content {
+/* Snow and fireworks pass in front of the landscape and behind every word. */
+.chapter > *,
+.letter-section > *,
+.page,
+.hero-text,
+.footer-text {
   position: relative;
   z-index: 10;
+}
+#main-content {
   opacity: 0;
   transition: opacity 0.6s ease;
 }
 #main-content.content-visible {
   opacity: 1;
 }
-
-/* canvases behind everything */
 #ambient-particles,
 #site-fireworks {
   position: fixed;
   inset: 0;
-  z-index: 1;
+  z-index: 5;
   pointer-events: none;
 }
 
-/* ===================== BUTTONS ===================== */
+/* ===================== CONTROLS ===================== */
 .btn {
   min-height: 48px;
-  padding: 0 1.5rem;
+  padding: 0 1.4rem;
   border: 0;
-  border-radius: 99px;
-  background: var(--hot);
+  border-radius: 6px;
+  background: var(--moonlight);
   color: var(--paper-ink);
-  font-weight: 600;
-  transition: transform 0.2s ease, opacity 0.2s ease;
-}
-.btn:hover:not(:disabled) {
-  transform: translateY(-2px);
+  font: 500 1rem var(--ui);
+  transition: background-color 0.2s ease, transform 0.16s var(--ease);
 }
 .btn:active:not(:disabled) {
   transform: scale(0.97);
 }
 .btn:disabled {
-  opacity: 0.55;
+  background: color-mix(in srgb, var(--moonlight) 14%, transparent);
+  color: var(--soft);
 }
 .round-btn {
-  width: 56px;
-  height: 56px;
-  border: 0;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--ink) 38%, transparent);
   border-radius: 50%;
-  background: var(--hot);
-  color: var(--paper-ink);
-  font-size: 1.3rem;
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  background: none;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.16s var(--ease);
 }
-.round-btn:hover:not(:disabled) {
-  transform: scale(1.07);
+.round-btn:active:not(:disabled) {
+  transform: scale(0.95);
 }
 .round-btn:disabled {
   opacity: 0.35;
 }
-
-/* ===================== FLOATING CONTROLS ===================== */
-.dock {
-  position: fixed;
-  left: 50%;
-  bottom: max(18px, env(safe-area-inset-bottom));
-  transform: translateX(-50%);
-  z-index: 100;
-  display: flex;
-  gap: 4px;
-  padding: 6px;
-  border-radius: 99px;
-  background: var(--cream);
-  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.45);
+@media (hover: hover) {
+  .btn:hover:not(:disabled) {
+    background: var(--lamp);
+  }
+  .round-btn:hover:not(:disabled) {
+    background: var(--ink);
+    color: var(--night);
+  }
 }
-.dock a {
+
+.top-nav {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  display: flex;
+  gap: clamp(1rem, 2.4vw, 2.2rem);
+  padding: 14px var(--gutter);
+}
+.top-nav a,
+.footer-text a {
   display: flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 1.15rem;
-  border-radius: 99px;
-  color: var(--paper-ink);
-  font-size: 0.95rem;
-  font-weight: 600;
+  font: 500 1rem var(--ui);
+  color: inherit;
   white-space: nowrap;
-  text-decoration: none;
-  transition: background 0.2s ease;
+  text-decoration: underline 1px transparent;
+  text-underline-offset: 7px;
+  transition: text-decoration-color 0.2s ease;
 }
-.dock a:hover {
-  background: rgba(0, 0, 0, 0.07);
-}
-.dock a[aria-current] {
-  background: var(--berry);
-  color: var(--cream);
+.top-nav a:hover,
+.top-nav a[aria-current],
+.footer-text a:hover,
+.footer-text a[aria-current] {
+  text-decoration-color: currentColor;
 }
 
 .music-toggle,
 .back-to-top {
   position: fixed;
-  right: 20px;
+  right: 18px;
   z-index: 100;
-  width: 46px;
-  height: 46px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   border: 0;
   border-radius: 50%;
-  background: var(--cream);
-  color: var(--paper-ink);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  background: #22344f;
+  color: var(--moonlight);
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.3s ease, visibility 0.3s ease;
@@ -213,307 +224,371 @@ button:disabled {
   visibility: visible;
 }
 .music-toggle {
-  top: 20px;
-}
-.music-toggle.is-muted {
-  background: var(--raised);
-  color: var(--cream);
+  top: 14px;
 }
 .back-to-top {
-  bottom: 22px;
+  bottom: max(18px, env(safe-area-inset-bottom));
+}
+
+/* ===================== THE LANDSCAPE ===================== */
+.scene {
+  position: absolute;
+  inset: auto 0 0;
+  height: 46svh;
+  pointer-events: none;
+}
+.treeline {
+  position: absolute;
+  inset: 0;
+  background: url('/night/treeline.webp') 50% 100% / max(1700px, 100%) auto no-repeat;
+}
+.scene-dawn .treeline {
+  background-image: url('/night/treeline-dawn.webp');
+}
+.snowfield,
+.tree {
+  display: none;
+}
+[data-season='christmas'] .snowfield {
+  display: block;
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: clamp(70px, 13svh, 130px);
+}
+[data-season='christmas'] .tree {
+  display: block;
+  position: absolute;
+  right: clamp(-10px, 5vw, 110px);
+  bottom: -1svh; /* the snow in front buries the lowest branches */
+  height: 87svh;
+  aspect-ratio: 11 / 15;
+}
+/* its light on the snow */
+.tree-glow {
+  display: none;
+}
+[data-season='christmas'] .tree-glow {
+  display: block;
+  position: absolute;
+  right: clamp(-10px, 5vw, 110px);
+  bottom: -2svh;
+  width: 64svh;
+  height: 15svh;
+  background: radial-gradient(closest-side, rgba(255, 200, 122, 0.62), transparent);
+}
+.tree img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* The one entrance on the page: the lights come on from the lowest branch up. */
+.tree-lights {
+  mix-blend-mode: screen;
+  mask: linear-gradient(to top, #000 50%, transparent 60%) 0 0 / 100% 220% no-repeat;
+  animation: lightsOn 2.8s 0.7s var(--ease) both, breathe 6s 4s ease-in-out infinite;
+}
+.tree-lights.late {
+  animation-delay: 1s, 7s;
+}
+@keyframes lightsOn {
+  from {
+    mask-position: 0 0;
+    opacity: 0;
+  }
+  to {
+    mask-position: 0 100%;
+    opacity: 1;
+  }
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.62;
+  }
 }
 
 /* ===================== HERO ===================== */
 .hero {
   position: relative;
-  min-height: 100vh;
   min-height: 100svh;
-  padding: clamp(84px, 13svh, 140px) var(--gutter) 120px;
+  display: flex;
+  align-items: flex-end;
+  padding: 90px var(--gutter) clamp(118px, 19svh, 190px);
   overflow: hidden;
+  background: linear-gradient(var(--night), #13253f 78%, #1b3150);
 }
-.hero-text {
-  position: relative;
-  z-index: 1;
+.hero-moon {
+  position: absolute;
+  top: 9svh;
+  right: 4vw;
+  width: min(54svh, 34vw);
+  height: auto;
+}
+[data-season='christmas'] .hero-moon {
+  right: auto;
+  top: 7svh;
+  left: 45vw;
+  width: min(34svh, 26vw);
 }
 .hero-greeting {
-  font-size: clamp(1.15rem, 2vw, 1.6rem);
-  color: var(--hot);
+  font-size: clamp(1.3rem, 2.2vw, 2rem);
 }
 .hero h1 {
-  font-size: min(27vw, 56svh);
-  line-height: 0.98;
-  letter-spacing: -0.02em;
-  margin: 0.04em 0 0.14em -0.04em;
+  font-size: min(18.5vw, 40svh);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  margin: 0 0 0.02em -0.035em;
   white-space: nowrap;
 }
-#countdown {
-  font-family: var(--display);
-  font-size: clamp(1.9rem, 4.4vw, 3.6rem);
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
+[data-season='christmas'] .hero h1 {
+  font-size: min(17.5vw, 38svh); /* leaves room for the tree */
 }
-.hero-count p + p {
-  font-size: 1.125rem;
-  color: var(--soft);
-  margin-top: 0.4rem;
+.hero-count {
+  font-size: clamp(1.2rem, 1.8vw, 1.6rem);
+}
+#countdown {
+  font-variant-numeric: tabular-nums lining-nums;
+  margin-right: 0.5em;
+}
+.hero-count span + span {
+  color: #c3cfdd;
 }
 .hero-whisper {
-  color: var(--hot);
-  margin-top: 1.1rem;
+  color: var(--lamp);
 }
 
-/* ===================== BANDS ===================== */
-.band {
-  padding: clamp(72px, 10vw, 150px) var(--gutter);
-  color: var(--ink);
-  --soft: color-mix(in srgb, var(--ink) 78%, transparent); /* re-derived from this band's ink */
-}
-.band.panel {
-  background: var(--panel);
-  --tile: var(--raised);
-}
-.band.berry {
-  background: var(--berry);
-  --tile: var(--berry-deep);
-}
-.band.gold {
-  background: var(--gold);
-  --ink: var(--paper-ink);
-  --hot: var(--berry);
-}
-.band.paper {
+/* ===================== PAPER ===================== */
+.paper {
   background: var(--paper);
-  --ink: var(--paper-ink);
-  --hot: var(--berry);
+  color: var(--paper-ink);
+  border-radius: 2px;
+  box-shadow: 0 30px 70px -20px rgba(2, 6, 14, 0.75);
 }
-
-.chapter {
-  display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 9fr);
-  gap: clamp(32px, 5vw, 88px);
-  max-width: 1440px;
-  margin: 0 auto;
+.letter-section {
+  padding: var(--gap) var(--gutter) 0;
 }
-.chapter-head {
-  position: sticky;
-  top: clamp(72px, 12vh, 120px);
-  align-self: start;
+/* On March 31 this letter arrives after the sun is already coming up. */
+#birthday-gate {
+  padding-top: clamp(20px, 4vw, 60px);
+  background: #eda983;
 }
-.chapter-numeral {
-  font-family: var(--display);
-  font-size: 1.5rem;
-  color: var(--hot);
+#birthday-gate .paper {
+  box-shadow: 0 30px 60px -24px rgba(74, 22, 40, 0.55);
 }
-.chapter-head h2 {
-  font-size: clamp(2.6rem, 5vw, 4.75rem);
-  margin: 0.4rem 0 1.1rem;
-}
-.chapter-head p {
-  color: var(--soft);
-  font-size: 1.125rem;
-  max-width: 32ch;
-}
-
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(16px, 1.8vw, 26px);
-}
-.full {
-  grid-column: 1 / -1;
-}
-.tile {
-  background: var(--tile);
-  border-radius: var(--radius);
-  padding: clamp(24px, 2.8vw, 42px);
-  display: flex;
-  flex-direction: column;
-}
-.steps,
-.odds,
-.notes,
-.reasons {
-  margin-top: clamp(28px, 4vw, 60px);
-}
-
-/* ===================== LETTER ===================== */
 .letter {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: clamp(32px, 6vw, 110px);
-  max-width: 1440px;
+  max-width: 860px;
   margin: 0 auto;
+  padding: clamp(36px, 7vw, 104px) clamp(24px, 8vw, 118px) clamp(44px, 8vw, 116px);
 }
 .letter h2 {
-  position: sticky;
-  top: 12vh;
-  align-self: start;
-  font-size: clamp(2.8rem, 6.4vw, 6rem);
-  color: var(--hot);
+  font-size: clamp(2.7rem, 6vw, 5rem);
+  color: var(--berry);
+  margin-bottom: 0.7em;
 }
 .letter-body {
-  max-width: 62ch;
-  font-size: 1.1875rem;
-  line-height: 1.75;
+  line-height: 1.68;
 }
 .letter-body p + p {
-  margin-top: 1.4em;
-}
-.letter-body p:first-child {
-  font-size: 1.5rem;
-  line-height: 1.5;
+  margin-top: 1.15em;
 }
 
-/* ===================== I. COUNTS, MOON, PHASES ===================== */
-.count-tile {
-  justify-content: flex-end;
-  min-height: 380px;
+/* ===================== CHAPTERS ===================== */
+.chapter {
+  position: relative;
+  padding: var(--gap) var(--gutter) 0;
 }
-.count-tile .figure {
-  font-size: clamp(6rem, 12.5vw, 12rem);
-  line-height: 0.9;
-  letter-spacing: -0.015em;
-  color: var(--hot);
-  margin: auto 0 1.4rem;
+.chapter-head {
+  max-width: 1100px;
+  margin-bottom: clamp(48px, 6vw, 96px);
 }
-.count-tile p,
-.moon-tile p {
+.chapter-head h2 {
+  font-size: clamp(3.4rem, 9vw, 8.5rem);
+  letter-spacing: -0.038em;
+}
+.chapter-head p {
+  font-size: clamp(1.25rem, 1.9vw, 1.65rem);
+  line-height: 1.4;
+  color: var(--soft);
+  margin-top: 1rem;
   max-width: 34ch;
 }
-.moon-tile {
-  background: var(--cream);
-  color: var(--paper-ink);
-  position: relative;
-  overflow: hidden;
-  justify-content: flex-end;
-  min-height: 380px;
-}
-.moon-tile h3 {
-  font: 400 2.4rem/1.1 var(--display);
-  margin-bottom: 0.6rem;
-}
-/* same shape as before: the moon of that night, a sliver short of full */
-.moon-graphic {
-  position: absolute;
-  top: -34px;
-  right: -34px;
-  width: 210px;
-  height: 210px;
-  border-radius: 50%;
-  background: var(--gold);
-  box-shadow: inset 17px 0 0 0 var(--paper-ink);
-}
 
+/* ---------- the beginning ---------- */
+.beginning {
+  overflow-x: clip; /* the moon runs off the right edge */
+}
+.moon-section {
+  display: flex;
+  align-items: center;
+  min-height: min(76vw, 860px);
+  margin-top: calc(var(--step) * -0.6);
+}
+.moon-section img {
+  position: absolute;
+  top: 0;
+  right: calc(var(--gutter) * -1 - 9vw);
+  width: min(76vw, 860px);
+  height: auto;
+}
+.moon-section div {
+  position: relative;
+  max-width: 23rem;
+}
+.moon-section h3 {
+  font-size: clamp(2.2rem, 4vw, 3.6rem);
+  font-weight: 300;
+  margin-bottom: 1rem;
+}
+.count-line {
+  max-width: 15em;
+  margin-top: var(--step);
+  font-size: clamp(2rem, 4.6vw, 4.2rem);
+  font-weight: 300;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.count-line .figure {
+  font-size: 2.6em;
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  font-variant-numeric: lining-nums;
+}
+.steps {
+  margin-top: var(--step);
+}
 .steps ol {
   list-style: none;
+}
+.step-label {
+  color: var(--lamp);
+}
+.phases ol {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(20px, 2.6vw, 40px);
-  margin-top: 1.4rem;
+  gap: clamp(32px, 6vw, 110px);
+  margin-top: 2.6rem;
 }
-.steps li {
-  border-top: 3px solid var(--hot);
-  padding-top: 1.1rem;
+.moon-phase {
+  display: block;
+  aspect-ratio: 1;
+  background: url('/night/moon-phases.webp') 0 0 / auto 100%;
 }
-.steps li span {
-  color: var(--hot);
-  font-weight: 600;
+.phases .moon-phase {
+  width: clamp(110px, 14vw, 190px);
+  margin-bottom: 1.8rem;
 }
-.steps li p {
-  font-size: 1.1875rem;
-  line-height: 1.5;
-  margin-top: 0.5rem;
+.phases li p {
+  margin-top: 0.3rem;
+  max-width: 30ch;
 }
 
-/* ===================== II. MOOD, ODDS, NOTES ===================== */
-.mood-tile {
+/* ---------- shared memories ---------- */
+.mood {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(24px, 3vw, 48px);
-  align-items: center;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 1.5rem clamp(24px, 5vw, 90px);
 }
 .mood-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 1.5rem;
+  gap: 0 clamp(1.1rem, 2.4vw, 2.2rem);
+  margin-left: -4px;
 }
 .mood-btn {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 46px;
-  padding: 0 1.05rem;
+  min-height: 48px;
+  padding: 0 4px;
   border: 0;
-  border-radius: 99px;
-  background: color-mix(in srgb, var(--ink) 11%, transparent);
-  transition: background 0.2s ease, color 0.2s ease;
+  background: none;
+  font-size: clamp(2rem, 4.4vw, 4rem);
+  font-weight: 300;
+  line-height: 1.28;
+  letter-spacing: -0.025em;
+  transition: color 0.25s ease;
 }
-.mood-btn:hover {
-  background: color-mix(in srgb, var(--ink) 20%, transparent);
+.answered .mood-btn {
+  color: #7387a1;
 }
+.mood-btn:hover,
 .mood-btn[aria-pressed='true'] {
-  background: var(--hot);
-  color: var(--paper-ink);
+  color: var(--lamp);
 }
 #mood-response {
-  min-height: 9.5rem;
-  font: 400 clamp(1.35rem, 1.9vw, 1.7rem)/1.35 var(--display);
+  min-height: 5.2em;
+  max-width: 34ch;
+  margin-top: 1.8rem;
+  font-size: clamp(1.35rem, 1.9vw, 1.7rem);
+  line-height: 1.45;
   opacity: 0;
   transition: opacity 0.4s ease;
 }
 #mood-response.show,
 #constellation-msg.show,
-#jar-slip.show,
+.slip.show,
 #secret-message.show {
   opacity: 1;
 }
-.odds h3 {
-  color: var(--hot);
+.odds {
+  margin: var(--step) 0 0 auto;
+  max-width: 1000px;
 }
 .odds p {
-  font: 400 clamp(1.6rem, 2.9vw, 2.7rem)/1.25 var(--display);
-  letter-spacing: -0.01em;
-  margin-top: 0.8rem;
+  margin-top: 1.4rem;
+  font-size: clamp(1.6rem, 3vw, 2.75rem);
+  font-weight: 300;
+  line-height: 1.32;
+  letter-spacing: -0.015em;
 }
-.odds + section {
-  margin-top: clamp(28px, 4vw, 60px);
+.small-things {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 2rem clamp(24px, 5vw, 90px);
+  margin-top: var(--step);
 }
-.notes {
+.small-things header {
+  position: sticky;
+  top: 38vh;
+  align-self: start;
+}
+.small-things ul {
   list-style: none;
-  columns: 3;
-  column-gap: 16px;
-  margin-top: 1.5rem;
 }
-.notes li {
-  break-inside: avoid;
-  margin-bottom: 16px;
-  padding: 1.3rem 1.35rem;
-  border-radius: 6px;
-  background: var(--paper);
-  color: var(--paper-ink);
-  line-height: 1.45;
+.small-things li {
+  padding: 0.42em 0;
+  font-size: clamp(1.45rem, 2.6vw, 2.35rem);
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
-.notes li:nth-child(4n + 2) {
-  background: var(--gold);
+/* the line being read is in the light; the rest wait */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .small-things li {
+      animation: inTheLight linear both;
+      animation-timeline: view(block 22% 22%);
+    }
+  }
 }
-.notes li:nth-child(5n + 4) {
-  background: var(--berry);
-  color: var(--cream);
-}
-.notes li:nth-child(3n + 1) {
-  font: 400 1.55rem/1.25 var(--display);
-  padding-block: 1.8rem;
+@keyframes inTheLight {
+  0%,
+  100% {
+    color: #7387a1;
+  }
+  38%,
+  62% {
+    color: var(--moonlight);
+  }
 }
 
-/* ===================== III. SCRATCH, HOLD, REASONS ===================== */
+/* ---------- hidden feelings ---------- */
 .scratch-wrap {
   position: relative;
-  flex: 1;
-  min-height: 220px;
-  margin: 1.4rem 0 1rem;
-  border-radius: 16px;
+  height: clamp(280px, 36vw, 480px);
+  margin: 1.6rem 0 0.9rem;
+  border-radius: 3px;
   overflow: hidden;
+  background: linear-gradient(200deg, #2c466b, #14253f);
 }
 .scratch-reveal {
   position: absolute;
@@ -522,9 +597,14 @@ button:disabled {
   place-items: center;
   padding: 1.5rem;
   text-align: center;
-  background: var(--cream);
-  color: var(--paper-ink);
-  font: 400 1.5rem/1.3 var(--display);
+  font-size: clamp(1.7rem, 4vw, 3.4rem);
+  font-weight: 300;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.scratch-reveal p {
+  max-width: 20ch;
+  text-wrap: balance;
 }
 #scratch-canvas {
   position: absolute;
@@ -535,52 +615,61 @@ button:disabled {
 }
 #scratch-hint {
   color: var(--soft);
-  font-size: 0.95rem;
+  font: 400 1rem var(--ui);
 }
-.hold-tile {
-  min-height: 380px;
+.hold {
+  display: grid;
+  justify-items: center;
+  margin-top: var(--step);
+  text-align: center;
 }
 #hold-btn {
-  --p: 0%;
-  width: min(220px, 100%);
-  aspect-ratio: 1;
-  margin: auto;
-  padding: 12px;
+  margin-top: 1.8rem;
   border: 0;
-  border-radius: 50%;
-  background: conic-gradient(var(--gold) var(--p), color-mix(in srgb, var(--ink) 16%, transparent) 0);
+  background: none;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-#hold-btn span {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
+.hold-moon {
+  width: clamp(210px, 24vw, 280px);
   border-radius: 50%;
-  background: var(--berry);
-  font-weight: 600;
+  box-shadow: 0 0 0 1px rgba(200, 218, 240, 0.22);
+}
+.hold > .hold-moon {
+  margin-top: 1.8rem;
+}
+.hold-label {
+  display: block;
+  margin-top: 1.4rem;
+  font: 500 1rem var(--ui);
 }
 #secret-message {
-  margin-block: auto;
-  font: 400 clamp(1.7rem, 2.6vw, 2.4rem)/1.2 var(--display);
-  color: var(--gold);
+  max-width: 22ch;
+  margin-top: 1.6rem;
+  font-size: clamp(1.7rem, 3.2vw, 2.8rem);
+  font-weight: 300;
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
   opacity: 0;
   transition: opacity 1.2s ease;
 }
 #secret-message:empty {
   margin: 0;
 }
-.reasons h3 {
-  color: var(--hot);
+.reasons {
+  margin-top: var(--step);
 }
 #reason-text {
-  font: 400 clamp(1.9rem, 4vw, 3.7rem)/1.14 var(--display);
-  letter-spacing: -0.015em;
-  min-height: 3.5em;
-  margin: 0.9rem 0 1.6rem;
+  min-height: 3.4em;
+  max-width: 22ch;
+  margin: 1.2rem 0 1.8rem;
+  font-size: clamp(2.3rem, 6vw, 5.6rem);
+  font-weight: 300;
+  line-height: 1.08;
+  letter-spacing: -0.032em;
   text-wrap: balance;
   transition: opacity 0.5s ease;
 }
@@ -591,167 +680,209 @@ button:disabled {
 }
 .reasons-controls span {
   color: var(--soft);
+  font: 400 1rem var(--ui);
   margin-left: 6px;
 }
 
-/* ===================== IV. JAR, VOICE, SKY ===================== */
-.promise-tile .btn {
-  align-self: center;
-}
+/* ---------- promises ---------- */
 .jar {
-  position: relative;
-  width: min(230px, 100%);
-  height: 260px;
-  margin: 3.6rem auto 1.6rem;
+  width: 100%;
+  max-width: 470px;
+  height: auto;
+}
+.promise {
   display: grid;
-  place-items: center;
-  padding: 16px;
-  border: 3px solid var(--gold);
-  border-radius: 26px 26px 46px 46px;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 24px clamp(24px, 6vw, 110px);
+  align-items: center;
 }
-.jar::before {
-  content: '';
-  position: absolute;
-  top: -30px;
-  left: 14%;
-  right: 14%;
-  height: 28px;
-  border-radius: 8px 8px 3px 3px;
-  background: var(--berry);
-}
-#jar-slip {
-  padding: 1rem 0.9rem;
-  border-radius: 4px;
-  background: var(--paper);
+.slip {
+  width: fit-content;
+  max-width: 26ch;
+  margin: 2rem 0 1.8rem;
+  padding: 1.5rem 1.8rem;
+  /* a note that has been folded once */
+  background: linear-gradient(#e2e6ea, #f0f2f4 49.6%, #c9d0d8 50%, #e9ecef 51%, #f1f3f5);
   color: var(--paper-ink);
-  text-align: center;
-  line-height: 1.4;
-  transform: rotate(-3deg);
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
+  line-height: 1.32;
+  box-shadow: 0 22px 44px -16px rgba(2, 6, 14, 0.8);
   opacity: 0;
   transition: opacity 0.4s ease;
 }
-.voice {
-  margin-top: auto;
-  padding-top: 2.5rem;
-}
-.voice .btn {
-  width: 132px;
-  height: 132px;
-  padding: 0;
-  border-radius: 50%;
-  font: 400 1.5rem var(--display);
-}
-.audio-track {
-  height: 8px;
-  margin: 2.2rem 0 0.7rem;
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--ink) 16%, transparent);
-  overflow: hidden;
-}
-.audio-fill {
-  height: 100%;
-  background: var(--hot);
-}
-#audio-time {
-  color: var(--soft);
-  font-variant-numeric: tabular-nums;
-}
-.sky-tile {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 24px;
-}
-.sky-text {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-#constellation-msg {
-  min-height: 7rem;
-  margin: 1.4rem 0 auto;
-  font: 400 1.5rem/1.3 var(--display);
-  color: var(--hot);
-  opacity: 0;
-  transition: opacity 0.8s ease;
-}
-.constellation-wrap {
-  height: 400px;
-  border-radius: 16px;
-  background: rgba(0, 0, 0, 0.28);
+.sky {
+  min-height: min(86svh, 760px);
+  margin: var(--step) calc(var(--gutter) * -1) 0;
+  padding: clamp(30px, 6vw, 90px) var(--gutter);
+  pointer-events: none;
 }
 #constellation-canvas {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   cursor: crosshair;
+  pointer-events: auto;
+}
+.sky-text {
+  position: relative;
+  max-width: 21rem;
+}
+.sky-text .btn {
+  pointer-events: auto;
+}
+#constellation-msg {
+  min-height: 4.4em;
+  margin: 1.8rem 0;
+  font-size: clamp(1.5rem, 2.3vw, 2rem);
+  line-height: 1.3;
+  color: var(--lamp);
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.voice {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 1.6rem clamp(24px, 6vw, 110px);
+  align-items: center;
+  margin-top: var(--step);
+}
+.voice-player {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.6rem 1.4rem;
+}
+.voice .btn {
+  min-width: 6.6rem;
+}
+.audio-track {
+  height: 3px;
+  background: color-mix(in srgb, var(--ink) 26%, transparent);
+}
+.audio-fill {
+  height: 100%;
+  background: var(--lamp);
+}
+#audio-time {
+  grid-column: 2;
+  color: var(--soft);
+  font: 400 1rem var(--ui);
+  font-variant-numeric: tabular-nums;
 }
 
-/* ===================== V. DREAMS ===================== */
-.gold .steps {
+/* ---------- dreams: the sky starts to turn ---------- */
+.dreams {
+  margin-top: var(--step);
+  background: linear-gradient(
+    var(--night),
+    #1b1f3d 38%,
+    #3c2a52 58%,
+    #7d4561 74%,
+    #c4776f 87%,
+    #eda983
+  );
+}
+.wishes {
   margin-top: 0;
 }
-.gold .steps ol {
-  grid-template-columns: minmax(0, 1fr);
+.wishes li {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 0.4rem clamp(24px, 5vw, 90px);
+  align-items: baseline;
+  margin-top: clamp(40px, 5vw, 76px);
 }
-.gold .steps li p {
-  font: 400 clamp(1.5rem, 2.5vw, 2.3rem)/1.22 var(--display);
+.wishes li p {
+  max-width: 24ch;
+  font-size: clamp(1.8rem, 3.8vw, 3.5rem);
+  font-weight: 300;
+  line-height: 1.14;
+  letter-spacing: -0.024em;
 }
-.count-wide {
-  margin-top: clamp(40px, 6vw, 90px);
-}
-.count-wide .figure {
-  font-size: clamp(7rem, 21vw, 19rem);
-  line-height: 0.86;
-  letter-spacing: -0.015em;
-  color: var(--berry);
-}
-.count-wide p {
-  font-size: 1.25rem;
-  margin-top: 1.4rem;
+.dreams .count-line {
+  margin: clamp(170px, 25vw, 380px) 0 0 auto;
+  padding-bottom: clamp(40px, 6vw, 90px);
+  color: var(--dawn-ink);
 }
 
 /* ===================== FOOTER ===================== */
 .site-footer {
   position: relative;
-  padding: clamp(80px, 12vw, 160px) var(--gutter) 130px;
+  min-height: 88svh;
+  margin-top: var(--gap);
   overflow: hidden;
+  background: linear-gradient(var(--night), #13253f 70%, #1b3150);
 }
-.site-footer p {
-  position: relative;
-  font: 400 clamp(2.2rem, 6vw, 5.4rem)/1.05 var(--display);
-  max-width: 15ch;
+.footer-text {
+  display: grid;
+  gap: 1.6rem;
+  padding: clamp(24px, 5vw, 70px) var(--gutter);
 }
-html[data-season='christmas'] .site-footer {
-  padding-bottom: clamp(260px, 40vh, 420px);
+.footer-text p {
+  max-width: 13ch;
+  font-size: clamp(2.9rem, 7.4vw, 7rem);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.footer-text nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(1rem, 2.4vw, 2.2rem);
+}
+.at-dawn {
+  margin-top: 0;
+  min-height: 105svh;
+  background: linear-gradient(#eda983, #f8c893 45%, #ffe0ac 70%);
+  color: var(--dawn-ink);
+}
+.at-dawn :focus-visible {
+  outline-color: var(--dawn-ink);
+}
+.sun {
+  position: absolute;
+  left: 30%;
+  bottom: 27svh;
+  width: 110vmax;
+  aspect-ratio: 1;
+  transform: translate(-50%, 50%);
+  background: radial-gradient(
+    closest-side,
+    #fffbe9 0 6.4%,
+    rgba(255, 244, 204, 0.75) 7.4%,
+    rgba(255, 232, 178, 0.35) 24%,
+    transparent 72%
+  );
+}
+[data-season='christmas'] .site-footer .tree {
+  height: 62svh;
 }
 
 /* ===================== INNER PAGES ===================== */
 .page {
-  max-width: 1440px;
-  min-height: 78svh;
-  margin: 0 auto;
-  padding: clamp(96px, 14vh, 150px) var(--gutter) 60px;
+  min-height: 80svh;
+  padding: clamp(120px, 19vh, 200px) var(--gutter) 0;
 }
 .page h1 {
-  font-size: clamp(3.2rem, 9vw, 8.5rem);
-  letter-spacing: -0.03em;
+  font-size: clamp(3.4rem, 9.4vw, 8.8rem);
+  letter-spacing: -0.04em;
 }
 .page-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: 1rem 3rem;
-  margin-bottom: clamp(32px, 5vw, 72px);
+  margin-bottom: clamp(48px, 7vw, 110px);
+}
+.page-head h1 {
+  margin-bottom: 1.4rem;
 }
 .page-head p {
   color: var(--soft);
 }
 
-/* letters: a grid of sealed envelopes, or a list beside the open letter */
 .envelopes {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(20px, 2.4vw, 36px);
+  gap: clamp(28px, 4vw, 64px);
   align-items: start;
 }
 .envelope {
@@ -763,61 +894,78 @@ html[data-season='christmas'] .site-footer {
 .envelope-paper {
   position: relative;
   display: block;
-  aspect-ratio: 3 / 2;
-  border-radius: 10px;
+  aspect-ratio: 8 / 5;
+  border-radius: 3px;
   overflow: hidden;
-  background: var(--berry);
-  transition: transform 0.3s ease;
+  background:
+    linear-gradient(to top right, transparent 49.7%, rgba(20, 34, 54, 0.2) 50%, transparent 50.6%) 0 100% / 50% 62% no-repeat,
+    linear-gradient(to top left, transparent 49.7%, rgba(20, 34, 54, 0.2) 50%, transparent 50.6%) 100% 100% / 50% 62% no-repeat,
+    linear-gradient(170deg, #dfe5eb, #bfcad6);
+  box-shadow: 0 24px 46px -18px rgba(2, 6, 14, 0.85);
+  transition: transform 0.35s var(--ease);
 }
-.envelope:hover .envelope-paper {
-  transform: translateY(-6px) rotate(-1deg);
+@media (hover: hover) {
+  .envelope:hover .envelope-paper {
+    transform: translateY(-5px);
+  }
 }
-.envelope-paper::before {
+/* the flap, and the shadow it drops */
+.envelope-paper::before,
+.envelope-paper::after {
   content: '';
   position: absolute;
-  inset: 0;
-  background: var(--berry-deep);
-  clip-path: polygon(0 0, 100% 0, 50% 62%);
+  inset: 0 0 38%;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  background: linear-gradient(#e9eef2, #cfd8e1);
+}
+.envelope-paper::before {
+  inset: 0 0 34%;
+  background: rgba(20, 34, 54, 0.3);
+  filter: blur(4px);
 }
 .envelope-seal {
   position: absolute;
+  z-index: 1;
   left: 50%;
   top: 60%;
-  width: 21%;
+  width: 15.5%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   display: grid;
   place-items: center;
-  border-radius: 50%;
-  background: var(--gold);
-  color: var(--berry-deep);
-  font-size: 1.7rem;
+  border-radius: 47% 53% 50% 50% / 52% 48% 53% 47%;
+  background: radial-gradient(circle at 36% 30%, #c23a45, #8e1c28 55%, #6a121c);
+  box-shadow: 0 4px 9px rgba(30, 6, 12, 0.5), inset 0 0 0 3px rgba(60, 6, 14, 0.24);
+  color: #651019;
+}
+.envelope-seal svg {
+  width: 46%;
+  height: auto;
 }
 .envelope-title {
   display: block;
-  margin-top: 1rem;
-  font: 400 1.6rem/1.2 var(--display);
+  margin-top: 1.4rem;
+  font-size: clamp(1.45rem, 2vw, 1.8rem);
+  line-height: 1.2;
+  letter-spacing: -0.012em;
 }
 .envelope-hint {
   color: var(--soft);
+  font: 400 1rem var(--ui);
 }
 .sheet {
-  background: var(--paper);
-  color: var(--paper-ink);
-  border-radius: var(--radius);
-  padding: clamp(26px, 5vw, 80px);
+  padding: clamp(28px, 6vw, 96px);
 }
 .sheet h2 {
-  font-size: clamp(2rem, 4vw, 3.6rem);
+  font-size: clamp(2.3rem, 4.8vw, 4.2rem);
   color: var(--berry);
-  margin-bottom: 1.6rem;
+  margin-bottom: 1.8rem;
 }
 .sheet-letter,
 .sheet-poem {
   white-space: pre-wrap;
-  max-width: 62ch;
-  font-size: 1.15rem;
-  line-height: 1.75;
+  max-width: 64ch;
+  line-height: 1.68;
 }
 .sheet-letter span {
   opacity: 0.75 !important; /* the closing line is inlined very faint in the letter text */
@@ -825,20 +973,19 @@ html[data-season='christmas'] .site-footer {
 
 @media (min-width: 901px) {
   .envelopes.reading {
-    grid-template-columns: 260px minmax(0, 1fr);
-    gap: 0 clamp(28px, 4vw, 72px); /* no row gap: the sheet spans many empty rows */
+    grid-template-columns: 230px minmax(0, 1fr);
+    gap: 0 clamp(36px, 5vw, 90px); /* no row gap: the sheet spans many empty rows */
   }
   .reading .envelope {
     grid-column: 1;
-    margin-bottom: 28px;
-    opacity: 0.75;
+    margin-bottom: 36px;
   }
-  .reading .envelope:hover,
-  .reading .envelope.open {
-    opacity: 1;
+  .reading .envelope:not(.open) .envelope-title {
+    color: var(--soft);
   }
   .reading .envelope-title {
     font-size: 1.25rem;
+    margin-top: 1rem;
   }
   .reading .sheet {
     grid-column: 2;
@@ -850,7 +997,6 @@ html[data-season='christmas'] .site-footer {
   margin: 0.3rem 0 2rem;
 }
 
-/* impressions */
 .memjar {
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
@@ -858,348 +1004,200 @@ html[data-season='christmas'] .site-footer {
   align-items: start;
 }
 .memjar h1 {
-  font-size: clamp(2.9rem, 6.6vw, 6.4rem);
-  margin: 0.4rem 0 1rem;
+  font-size: clamp(3rem, 7vw, 6.6rem);
+  margin: 0.4rem 0 1.2rem;
 }
 .memjar .btn {
-  margin-top: 1.6rem;
+  margin-top: 1.8rem;
 }
-.memjar-illustration {
-  max-width: 400px;
-  width: 100%;
-}
-.memjar-svg {
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-
-.memjar-shadow {
-  fill: rgba(0, 0, 0, 0.4);
-  filter: blur(3px);
-}
-
-.memjar-heart {
-  fill: rgba(207, 170, 110, 0.15);
-  stroke: var(--accent-gold);
-  stroke-width: 1.4;
-}
-
-.memjar-string {
-  stroke: var(--accent-gold);
-  stroke-width: 1;
-  opacity: 0.6;
-}
-
-.memjar-lid-top {
-  fill: rgba(207, 170, 110, 0.1);
-  stroke: var(--accent-gold);
-  stroke-width: 1.2;
-}
-
-.memjar-lid {
-  fill: rgba(207, 170, 110, 0.06);
-  stroke: var(--accent-gold);
-  stroke-width: 1.3;
-}
-
-.memjar-body {
-  fill: rgba(207, 170, 110, 0.045);
-  stroke: var(--accent-gold);
-  stroke-width: 1.4;
-}
-
-.memjar-highlight {
-  stroke: rgba(255, 255, 255, 0.14);
-  stroke-width: 3;
-  stroke-linecap: round;
-  fill: none;
-}
-
-.memjar-highlight-thin {
-  stroke-width: 2;
-  opacity: 0.7;
-}
-
-.memjar-note-icon rect {
-  fill: rgba(207, 170, 110, 0.08);
-  stroke: var(--accent-gold);
-  stroke-width: 1;
-  opacity: 0.9;
-}
-
-.memjar-note-icon text {
-  font-size: 9px;
-  fill: var(--accent-gold);
-  text-anchor: middle;
-  opacity: 0.85;
-}
-
 .memjar-note-stage {
   min-height: 220px;
-  margin-top: 2rem;
+  margin-top: 2.4rem;
 }
-
 .memjar-note {
-  width: 100%;
   max-width: 640px;
-  background: var(--paper);
-  color: var(--paper-ink);
-  border-radius: 8px;
-  padding: clamp(1.6rem, 3vw, 2.6rem);
-  font: 400 clamp(1.4rem, 2.4vw, 2rem)/1.3 var(--display);
+  padding: clamp(1.6rem, 3vw, 2.8rem);
+  font-size: clamp(1.5rem, 2.5vw, 2.1rem);
+  line-height: 1.34;
+  letter-spacing: -0.01em;
   transform-origin: top center;
-  transform: translateY(24px) scale(0.92);
+  transform: translateY(24px) scale(0.96);
   opacity: 0;
 }
-
 .memjar-note-idle {
-  transform: translateY(24px) scale(0.92);
-  opacity: 0;
-  transition: transform 0.3s ease, opacity 0.3s ease;
+  transition: transform 0.26s var(--ease), opacity 0.26s ease;
 }
-
 .memjar-note-lifting {
-  animation: memjarLift 0.42s cubic-bezier(0.33, 1, 0.68, 1) forwards;
+  animation: memjarLift 0.42s var(--ease) forwards;
 }
-
 .memjar-note-unfolding {
-  animation: memjarUnfold 0.63s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: memjarUnfold 0.63s var(--ease) forwards;
 }
-
 .memjar-note-open {
-  transform: translateY(0) scale(1);
+  transform: none;
   opacity: 1;
 }
-
+/* out of the jar folded in half, then opened */
 @keyframes memjarLift {
-  0% {
-    transform: translateY(24px) scale(0.92);
+  from {
+    transform: translateY(36px) scale(0.96);
+    clip-path: inset(0 0 50%);
     opacity: 0;
   }
-  100% {
-    transform: translateY(6px) scale(0.97);
-    opacity: 0.85;
-  }
-}
-
-@keyframes memjarUnfold {
-  0% {
-    transform: translateY(6px) scale(0.97);
-    opacity: 0.85;
-  }
-  100% {
-    transform: translateY(0) scale(1);
+  to {
+    transform: none;
+    clip-path: inset(0 0 50%);
     opacity: 1;
   }
 }
-
-/* ===================== CHRISTMAS (December only) ===================== */
-.xmas-lights,
-.xmas-scene,
-.bauble {
-  display: none;
-}
-[data-season='christmas'] .xmas-lights,
-[data-season='christmas'] .xmas-scene {
-  display: block;
-}
-.xmas-lights {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 60px;
-  overflow: hidden;
-  z-index: 11;
-  pointer-events: none;
-}
-.xmas-lights svg {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  max-width: none;
-}
-.xmas-wire {
-  fill: none;
-  stroke: #2c4a3d;
-  stroke-width: 1.4;
-}
-.xmas-socket {
-  fill: #2c4a3d;
-}
-.xmas-bulb {
-  animation: xmasTwinkle 5.5s ease-in-out infinite;
-}
-@keyframes xmasTwinkle {
-  50% {
-    opacity: 0.35;
+@keyframes memjarUnfold {
+  from {
+    transform: none;
+    clip-path: inset(0 0 50%);
+    opacity: 1;
   }
-}
-.xmas-scene {
-  position: absolute;
-  inset: auto 0 0;
-  height: 36svh;
-  pointer-events: none;
-}
-.xmas-forest {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.xmas-far {
-  fill: #0a2119;
-}
-.xmas-near {
-  fill: #0e2f23;
-}
-.xmas-snow {
-  fill: #dfe9e3;
-}
-.xmas-tree {
-  position: absolute;
-  right: 5vw;
-  bottom: 3%;
-  height: 72svh;
-  max-width: none;
-  overflow: visible;
-  background: radial-gradient(closest-side, rgba(255, 213, 138, 0.2), transparent);
-}
-[data-season='christmas'] .hero h1 {
-  font-size: min(21vw, 46svh); /* leaves room for the tree */
-}
-.xmas-tree-body {
-  fill: #17503a;
-}
-.site-footer .xmas-tree {
-  height: 46svh;
-}
-[data-season='christmas'] .music-toggle {
-  top: 56px;
-}
-[data-season='christmas'] .bauble {
-  display: block;
-  position: relative;
-  width: 2px;
-  height: 64px;
-  margin: 28px 0 60px 32px;
-  background: var(--gold);
-  transform-origin: top;
-  animation: xmasSwing 5s ease-in-out infinite;
-}
-.bauble::after {
-  content: '';
-  position: absolute;
-  left: -25px;
-  top: 100%;
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 34% 30%, #f3a5a0 0%, #d8434a 22%, #a8242e 55%, #4d0d14 100%);
-}
-.berry .bauble::after {
-  background: radial-gradient(circle at 34% 30%, #fff3d6 0%, #e6bf78 28%, #b98a42 65%, #6b4a1c 100%);
-}
-.gold .bauble {
-  background: var(--berry) !important;
-}
-@keyframes xmasSwing {
-  0%,
-  100% {
-    transform: rotate(-4deg);
-  }
-  50% {
-    transform: rotate(4deg);
+  to {
+    transform: none;
+    clip-path: inset(0);
+    opacity: 1;
   }
 }
 
 /* ===================== SMALL SCREENS ===================== */
 @media (max-width: 900px) {
-  .xmas-tree {
-    height: 54svh;
-  }
-  .chapter,
-  .letter,
-  .memjar {
+  .mood,
+  .small-things,
+  .promise,
+  .voice,
+  .memjar,
+  .envelopes,
+  .wishes li {
     grid-template-columns: minmax(0, 1fr);
   }
-  .chapter-head,
-  .letter h2 {
+  .small-things header {
     position: static;
   }
-  .notes {
-    columns: 2;
+  .jar {
+    max-width: 280px;
+    margin: 0 auto;
   }
-  .envelopes {
-    grid-template-columns: minmax(0, 1fr);
+  .memjar .jar {
+    max-width: 200px;
+    margin: 0;
   }
-  .memjar-illustration {
-    max-width: 190px;
+}
+@media (max-width: 900px) {
+  .hero {
+    background-image: linear-gradient(var(--night), #13253f 74%, #1b3150);
+    align-items: flex-start;
+    padding-top: max(41svh, 330px);
+  }
+  .hero-moon,
+  [data-season='christmas'] .hero-moon {
+    top: 70px;
+    left: auto;
+    right: -9vw;
+    width: min(70vw, 30svh);
+  }
+  .hero h1,
+  [data-season='christmas'] .hero h1 {
+    font-size: min(27vw, 18svh);
+  }
+  .back-to-top {
+    display: none; /* it would cover the words; the footer links home */
+  }
+  .sun {
+    left: 24%;
+    bottom: 19svh;
+  }
+  #countdown {
+    display: block;
+  }
+  .scene {
+    height: 30svh;
+  }
+  .treeline {
+    background-size: 1000px auto;
+    background-position-x: 62%;
+  }
+  [data-season='christmas'] .tree {
+    right: -7vw;
+    bottom: 0;
+    height: 41svh;
+  }
+  [data-season='christmas'] .snowfield {
+    height: 70px;
+  }
+  [data-season='christmas'] .tree-glow {
+    right: -10vw;
+    width: 34svh;
+    height: 9svh;
+  }
+  [data-season='christmas'] .site-footer .tree {
+    height: 48svh;
   }
 }
 @media (max-width: 700px) {
   body {
-    font-size: 1rem;
+    font-size: 1.1875rem;
   }
-  :root {
-    --radius: 22px;
+  .top-nav {
+    padding-block: 8px;
   }
-  .tiles,
-  .mood-tile,
-  .sky-tile,
-  .steps ol {
+  .top-nav a {
+    font-size: 0.95rem;
+  }
+  .moon-section {
+    display: block;
+    margin-top: 0;
+  }
+  .moon-section img {
+    position: static;
+    width: 118vw;
+    max-width: none;
+    margin: 0 0 2rem -8vw;
+  }
+  .sheet-poem {
+    font-size: 1.0625rem; /* keeps most of the poem's own line breaks */
+  }
+  .phases ol {
     grid-template-columns: minmax(0, 1fr);
   }
-  .hero h1,
-  [data-season='christmas'] .hero h1 {
-    font-size: 27vw;
+  .phases li {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    column-gap: 1.3rem;
   }
-  .count-tile,
-  .hold-tile {
-    min-height: 300px;
+  .phases .moon-phase {
+    width: 92px;
+    grid-row: 1 / span 2;
+    margin: 0;
   }
-  .count-tile .figure {
-    font-size: 8.5rem;
-  }
-  .notes {
-    column-gap: 12px;
-  }
-  .notes li {
-    margin-bottom: 12px;
-    padding: 1rem;
-  }
-  .notes li:nth-child(3n + 1) {
-    font-size: 1.25rem;
-    padding-block: 1.2rem;
-  }
-  #mood-response:not(.show) {
+  .sky {
     min-height: 0;
+    padding-bottom: 0;
+  }
+  #constellation-canvas {
+    inset: auto;
+    position: relative;
+    display: block;
+    width: calc(100% + 2 * var(--gutter));
+    height: 420px;
+    margin: 0 calc(var(--gutter) * -1);
+  }
+  .sky {
+    display: flex;
+    flex-direction: column-reverse;
   }
   #constellation-msg {
-    min-height: 4rem;
-    margin-bottom: 1.2rem;
-  }
-  .constellation-wrap {
-    height: 320px;
+    min-height: 2.6em;
+    margin: 1rem 0;
   }
   #reason-text {
-    min-height: 6.9em;
+    min-height: 5.6em;
   }
-  .dock a {
-    padding: 0 0.95rem;
-    font-size: 0.9rem;
-  }
-  .back-to-top {
-    display: none; /* the dock's home link is within thumb reach instead */
-  }
-  html[data-season='christmas'] .site-footer {
-    padding-bottom: 54svh;
-  }
-  .xmas-scene {
-    height: 24svh;
-  }
-  .xmas-tree {
-    height: 44svh;
-    right: -4vw;
+  .dreams .count-line {
+    margin-top: 260px;
   }
 }
 
@@ -1207,9 +1205,12 @@ html[data-season='christmas'] .site-footer {
   html {
     scroll-behavior: auto;
   }
-  .xmas-bulb,
-  .bauble {
+  .tree-lights,
+  .memjar-note {
     animation: none !important;
+  }
+  .tree-lights {
+    mask: none;
   }
 }
 

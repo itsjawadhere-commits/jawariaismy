@@ -1,6 +1,6 @@
 export default function OddsSection() {
   return (
-    <section className="odds full">
+    <section className="odds">
       <h3>The Odds</h3>
       <p>
         Scientists say every atom in your body was once forged inside a dying star, flung across

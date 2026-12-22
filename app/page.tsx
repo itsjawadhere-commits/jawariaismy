@@ -30,29 +30,32 @@ export default function Home() {
 
       {/* ============ CHAPTER I — THE BEGINNING ============ */}
       <Chapter
-        numeral="i."
         title="The Beginning"
         epigraph="How everything started, and the shape of the sky the night it did."
-        tone="ground"
+        className="beginning"
       >
-
-      <DaysSince />
 
       <MoonSection />
 
+      <DaysSince />
+
       <Timeline
+        className="phases"
         heading="The Phases"
         entries={[
           {
             label: 'the prelude',
+            moon: 6,
             text: 'The number of layers I had to unfold to know your real soft self beneath.',
           },
           {
             label: 'the shift',
+            moon: 13,
             text: 'Promising you the comfort of the space where you could cry in my arms every time.',
           },
           {
             label: 'the anchor',
+            moon: 23,
             text: 'To be certain about that going forward, you are what I need in my life and nothing else.',
           },
         ]}
@@ -62,10 +65,9 @@ export default function Home() {
 
       {/* ============ CHAPTER II — SHARED MEMORIES ============ */}
       <Chapter
-        numeral="ii."
         title="Shared Memories"
         epigraph="Moments that slowly became part of our story."
-        tone="panel"
+        className="memories"
       >
 
       <MoodCheck />
@@ -76,13 +78,12 @@ export default function Home() {
 
       {/* ============ CHAPTER III — HIDDEN FEELINGS ============ */}
       <Chapter
-        numeral="iii."
         title="Hidden Feelings"
         epigraph="Things I don't say often enough, kept somewhere you have to look for them."
-        tone="berry"
+        className="feelings"
       >
 
-      <section className="tile scratch-tile">
+      <section className="frosted">
         <h3>scratch to reveal</h3>
         <p className="lede">something i&apos;ve been holding for you</p>
         <ScratchCard />
@@ -96,24 +97,22 @@ export default function Home() {
 
       {/* ============ CHAPTER IV — PROMISES ============ */}
       <Chapter
-        numeral="iv."
         title="Promises"
         epigraph="Commitments, hopes, and the things I'm sure of even when nothing else is."
-        tone="ground"
+        className="promises"
       >
 
       <PromiseJar />
-      <AudioPlayer />
       <Constellation />
+      <AudioPlayer />
 
       </Chapter>
 
       {/* ============ CHAPTER V — DREAMS & FUTURE TOGETHER ============ */}
       <Chapter
-        numeral="v."
         title="Dreams"
         epigraph="Future adventures, plans, and a story that keeps going past this page."
-        tone="gold"
+        className="dreams"
       >
 
       <ThingsToDoTimeline />
@@ -123,7 +122,7 @@ export default function Home() {
 
       <BirthdaySection />
 
-      <SiteFooter>for you, my love</SiteFooter>
+      <SiteFooter dawn>for you, my love</SiteFooter>
     </MainContent>
   );
 }

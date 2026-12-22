@@ -2,6 +2,53 @@
 
 import { useEffect, useRef } from 'react';
 
+/** A frosted window pane: pale ice, with feathers of frost growing in from the edges. */
+function drawFrost(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  const pane = ctx.createLinearGradient(0, 0, w * 0.4, h);
+  pane.addColorStop(0, '#dbe6f0');
+  pane.addColorStop(0.55, '#a9bfd6');
+  pane.addColorStop(1, '#c6d6e6');
+  ctx.fillStyle = pane;
+  ctx.fillRect(0, 0, w, h);
+
+  const rand = (min: number, max: number) => min + Math.random() * (max - min);
+
+  const feather = (x: number, y: number, angle: number, length: number, depth: number) => {
+    const steps = Math.max(4, Math.round(length / 9));
+    let dir = angle;
+    for (let i = 0; i < steps; i++) {
+      const nx = x + Math.cos(dir) * (length / steps);
+      const ny = y + Math.sin(dir) * (length / steps);
+      ctx.lineWidth = (depth === 0 ? 1.7 : 0.9) * (1 - i / steps) + 0.35;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(nx, ny);
+      ctx.stroke();
+      if (depth < 2) {
+        const side = length * (depth === 0 ? 0.34 : 0.3) * (1 - i / steps);
+        feather(nx, ny, dir + 0.85, side, depth + 1);
+        feather(nx, ny, dir - 0.85, side, depth + 1);
+      }
+      x = nx;
+      y = ny;
+      dir += rand(-0.09, 0.09);
+    }
+  };
+
+  ctx.lineCap = 'round';
+  const count = Math.round((w + h) / 42);
+  for (let i = 0; i < count; i++) {
+    ctx.strokeStyle = `rgba(255, 255, 255, ${rand(0.25, 0.6)})`;
+    const fromSide = Math.random() < 0.4;
+    const left = Math.random() < 0.5;
+    const top = Math.random() < 0.4;
+    const x = fromSide ? (left ? 0 : w) : rand(0, w);
+    const y = fromSide ? rand(0, h) : top ? 0 : h;
+    const inward = Math.atan2(h / 2 - y, w / 2 - x) + rand(-0.7, 0.7);
+    feather(x, y, inward, rand(h * 0.25, h * 0.62), 0);
+  }
+}
+
 export default function ScratchCard() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -15,19 +62,13 @@ export default function ScratchCard() {
 
     const ctx = canvas.getContext('2d')!;
 
-    // Gold foil layer
-    const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-    grad.addColorStop(0, '#e6bf78');
-    grad.addColorStop(1, '#c08f45');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    drawFrost(ctx, canvas.width, canvas.height);
 
-    // Hint text on the scratch layer
-    ctx.fillStyle = '#3a1016';
-    ctx.font = `600 16px ${getComputedStyle(canvas).fontFamily}`;
+    ctx.fillStyle = '#14233a';
+    ctx.font = `500 ${canvas.width < 500 ? 22 : 28}px ${getComputedStyle(canvas).fontFamily}`;
     ctx.textAlign = 'center';
-    ctx.fillText('scratch here', canvas.width / 2, canvas.height / 2 - 6);
-    ctx.fillText('something is waiting', canvas.width / 2, canvas.height / 2 + 18);
+    ctx.fillText('scratch here', canvas.width / 2, canvas.height / 2 - 8);
+    ctx.fillText('something is waiting', canvas.width / 2, canvas.height / 2 + 30);
 
     ctx.globalCompositeOperation = 'destination-out';
 
@@ -35,7 +76,7 @@ export default function ScratchCard() {
 
     const scratch = (x: number, y: number) => {
       ctx.beginPath();
-      ctx.arc(x, y, 28, 0, Math.PI * 2);
+      ctx.arc(x, y, 38, 0, Math.PI * 2);
       ctx.fill();
     };
 

@@ -1,4 +1,5 @@
 'use client';
+/* eslint-disable @next/next/no-img-element */
 
 import { useEffect, useRef, useState } from 'react';
 import { THINGS_I_NOTICED } from '../lib/data/thingsINoticed';
@@ -105,54 +106,7 @@ export default function MemoryJar() {
 
   return (
     <section className="memjar">
-      <div className="memjar-illustration" aria-hidden="true">
-        <svg viewBox="0 0 220 280" className="memjar-svg" xmlns="http://www.w3.org/2000/svg">
-          <ellipse cx="110" cy="240" rx="70" ry="14" className="memjar-shadow" />
-
-          {/* little heart tied above the lid */}
-          <path
-            d="M110 8 C104 0, 92 2, 92 12 C92 20, 102 26, 110 34 C118 26, 128 20, 128 12 C128 2, 116 0, 110 8 Z"
-            className="memjar-heart"
-          />
-          <line x1="110" y1="34" x2="110" y2="40" className="memjar-string" />
-
-          {/* lid */}
-          <rect x="72" y="40" width="76" height="12" rx="4" className="memjar-lid-top" />
-          <rect x="66" y="50" width="88" height="16" rx="6" className="memjar-lid" />
-
-          {/* jar body */}
-          <path
-            d="M58 62 L58 208 C58 234, 82 240, 110 240 C138 240, 162 234, 162 208 L162 62 Z"
-            className="memjar-body"
-          />
-
-          {/* glass highlight */}
-          <path d="M74 78 L74 202" className="memjar-highlight" />
-          <path d="M84 78 L84 130" className="memjar-highlight memjar-highlight-thin" />
-
-          {/* folded notes resting inside the jar */}
-          <g className="memjar-note-icon" transform="rotate(-10 92 150)">
-            <rect x="80" y="140" width="24" height="18" rx="2" />
-            <text x="92" y="153">&#9825;</text>
-          </g>
-          <g className="memjar-note-icon" transform="rotate(8 122 165)">
-            <rect x="110" y="155" width="24" height="18" rx="2" />
-            <text x="122" y="168">&#9825;</text>
-          </g>
-          <g className="memjar-note-icon" transform="rotate(-6 100 185)">
-            <rect x="88" y="176" width="24" height="18" rx="2" />
-            <text x="100" y="189">&#9825;</text>
-          </g>
-          <g className="memjar-note-icon" transform="rotate(11 132 198)">
-            <rect x="120" y="188" width="24" height="18" rx="2" />
-            <text x="132" y="201">&#9825;</text>
-          </g>
-          <g className="memjar-note-icon" transform="rotate(4 96 210)">
-            <rect x="84" y="200" width="24" height="18" rx="2" />
-            <text x="96" y="213">&#9825;</text>
-          </g>
-        </svg>
-      </div>
+      <img className="jar" src="/night/jar.webp" alt="" width={760} height={940} />
 
       <div className="memjar-text">
         <p className="lede">in person</p>
@@ -168,7 +122,7 @@ export default function MemoryJar() {
         </button>
         <div className="memjar-note-stage" aria-live="polite">
           {pos > 0 && (
-            <div className={`memjar-note memjar-note-${stage}`}>
+            <div className={`paper memjar-note memjar-note-${stage}`}>
               <p>{currentText}</p>
             </div>
           )}

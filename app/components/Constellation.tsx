@@ -11,13 +11,20 @@ const STAR_RATIOS = [
 ];
 
 interface Star  { x: number; y: number; connected: boolean; }
-interface Line  { x1: number; y1: number; x2: number; y2: number; }
+/** Indexes into the star list, so lines follow the stars when the window is resized. */
+type Line = [number, number];
+
+const DUST = Array.from({ length: 260 }, (_, i) => ({
+  x: ((i * 7919 + 131) % 9973) / 9973,
+  y: ((i * 6131 + 977) % 9967) / 9967,
+  r: 0.4 + ((i * 37) % 10) / 14,
+}));
 
 export default function Constellation() {
   const canvasRef  = useRef<HTMLCanvasElement>(null);
   const starsRef   = useRef<Star[]>([]);
   const linesRef   = useRef<Line[]>([]);
-  const lastStarRef = useRef<Star | null>(null);
+  const lastStarRef = useRef<number | null>(null);
   const [msg, setMsg] = useState('');
   const [msgVisible, setMsgVisible] = useState(false);
 
@@ -25,25 +32,38 @@ export default function Constellation() {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d')!;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const width = canvas.width / dpr;
+    const height = canvas.height / dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
 
-    ctx.strokeStyle = 'rgba(230,191,120,0.6)';
-    ctx.lineWidth = 1;
-    linesRef.current.forEach((l) => {
+    ctx.fillStyle = 'rgba(214, 228, 244, 0.4)';
+    DUST.forEach((d) => ctx.fillRect(d.x * width, d.y * height, d.r, d.r));
+
+    const stars = starsRef.current;
+    ctx.strokeStyle = 'rgba(255, 214, 150, 0.7)';
+    ctx.lineWidth = 1.2;
+    linesRef.current.forEach(([from, to]) => {
       ctx.beginPath();
-      ctx.moveTo(l.x1, l.y1);
-      ctx.lineTo(l.x2, l.y2);
+      ctx.moveTo(stars[from].x, stars[from].y);
+      ctx.lineTo(stars[to].x, stars[to].y);
       ctx.stroke();
     });
 
-    starsRef.current.forEach((s) => {
+    stars.forEach((s, i) => {
+      const size = s.connected ? 4.6 : 2.2 + (i % 3) * 0.7;
+      const glow = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, size * 7);
+      glow.addColorStop(0, s.connected ? 'rgba(255, 206, 130, 0.6)' : 'rgba(190, 214, 245, 0.42)');
+      glow.addColorStop(1, 'rgba(190, 214, 245, 0)');
+      ctx.fillStyle = glow;
       ctx.beginPath();
-      ctx.arc(s.x, s.y, s.connected ? 5.5 : 3.5, 0, Math.PI * 2);
-      ctx.fillStyle = s.connected ? 'rgba(207,170,110,1)' : 'rgba(251,243,236,0.85)';
-      ctx.shadowBlur = s.connected ? 10 : 4;
-      ctx.shadowColor = 'rgba(207,170,110,0.8)';
+      ctx.arc(s.x, s.y, size * 7, 0, Math.PI * 2);
       ctx.fill();
-      ctx.shadowBlur = 0;
+      ctx.fillStyle = s.connected ? '#ffe3b0' : '#f3f8ff';
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, size, 0, Math.PI * 2);
+      ctx.fill();
     });
   }, []);
 
@@ -51,36 +71,29 @@ export default function Constellation() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const wrap = canvas.parentElement!;
-    canvas.width  = wrap.offsetWidth;
-    canvas.height = wrap.offsetHeight;
+    const wrap = canvas;
 
-    starsRef.current = STAR_RATIOS.map((r) => ({
-      x: r.x * canvas.width,
-      y: r.y * canvas.height,
-      connected: false,
-    }));
-    draw();
+    // On wide screens the words sit on the left, so the stars keep to the right.
+    const layOut = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const width = wrap.clientWidth;
+      const height = wrap.clientHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      const left = width > 900 ? 0.36 : 0.02;
+      starsRef.current = STAR_RATIOS.map((r, i) => ({
+        x: (left + r.x * (0.98 - left)) * width,
+        y: (0.06 + r.y * 0.88) * height,
+        connected: starsRef.current[i]?.connected ?? false,
+      }));
+      draw();
+    };
+    layOut();
 
-    // Resize
     let resizeTimer: ReturnType<typeof setTimeout>;
     const onResize = () => {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => {
-        canvas.width  = wrap.offsetWidth;
-        canvas.height = wrap.offsetHeight;
-        STAR_RATIOS.forEach((r, i) => {
-          starsRef.current[i].x = r.x * canvas.width;
-          starsRef.current[i].y = r.y * canvas.height;
-        });
-        linesRef.current = linesRef.current.map((l) => ({
-          x1: (l.x1 / (canvas.width  || 1)) * canvas.width,
-          y1: (l.y1 / (canvas.height || 1)) * canvas.height,
-          x2: (l.x2 / (canvas.width  || 1)) * canvas.width,
-          y2: (l.y2 / (canvas.height || 1)) * canvas.height,
-        }));
-        draw();
-      }, 150);
+      resizeTimer = setTimeout(layOut, 150);
     };
 
     window.addEventListener('resize', onResize);
@@ -94,25 +107,25 @@ export default function Constellation() {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
-    const mx   = (clientX - rect.left) * (canvas.width  / rect.width);
-    const my   = (clientY - rect.top)  * (canvas.height / rect.height);
+    const mx = clientX - rect.left;
+    const my = clientY - rect.top;
 
-    let closest: Star | null = null;
+    let closest = -1;
     let minD = 40;
-    starsRef.current.forEach((s) => {
+    starsRef.current.forEach((s, i) => {
       const d = Math.hypot(s.x - mx, s.y - my);
-      if (d < minD) { minD = d; closest = s; }
+      if (d < minD) {
+        minD = d;
+        closest = i;
+      }
     });
 
-    if (!closest) return;
-    (closest as Star).connected = true;
-    if (lastStarRef.current) {
-      linesRef.current.push({
-        x1: lastStarRef.current.x, y1: lastStarRef.current.y,
-        x2: (closest as Star).x,   y2: (closest as Star).y,
-      });
+    if (closest === -1) return;
+    starsRef.current[closest].connected = true;
+    if (lastStarRef.current !== null && lastStarRef.current !== closest) {
+      linesRef.current.push([lastStarRef.current, closest]);
     }
-    lastStarRef.current = closest as Star;
+    lastStarRef.current = closest;
     draw();
 
     const connectedCount = starsRef.current.filter((s) => s.connected).length;
@@ -126,11 +139,6 @@ export default function Constellation() {
   const handleClick = (e: React.MouseEvent<HTMLCanvasElement>) =>
     handleStarClick(e.clientX, e.clientY);
 
-  const handleTouch = (e: React.TouchEvent<HTMLCanvasElement>) => {
-    e.preventDefault();
-    handleStarClick(e.touches[0].clientX, e.touches[0].clientY);
-  };
-
   const handleReset = () => {
     linesRef.current = [];
     lastStarRef.current = null;
@@ -140,7 +148,8 @@ export default function Constellation() {
   };
 
   return (
-    <section className="tile full sky-tile">
+    <section className="sky">
+      <canvas id="constellation-canvas" ref={canvasRef} onClick={handleClick} />
       <div className="sky-text">
         <h3>draw our constellation</h3>
         <p className="lede">connect the stars, see what we become</p>
@@ -150,14 +159,6 @@ export default function Constellation() {
         <button type="button" className="btn" onClick={handleReset}>
           reset the sky
         </button>
-      </div>
-      <div className="constellation-wrap">
-        <canvas
-          id="constellation-canvas"
-          ref={canvasRef}
-          onClick={handleClick}
-          onTouchStart={handleTouch}
-        />
       </div>
     </section>
   );

@@ -15,11 +15,11 @@ export default function DaysSince() {
   }, []);
 
   return (
-    <section className="tile count-tile">
-      <div id="days-since-counter" className="figure">
+    <p className="count-line">
+      <span id="days-since-counter" className="figure">
         {days}
-      </div>
-      <p>days since you got jealous that night and became mine.</p>
-    </section>
+      </span>{' '}
+      days since you got jealous that night and became mine.
+    </p>
   );
 }

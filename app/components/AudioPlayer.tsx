@@ -37,11 +37,20 @@ export default function AudioPlayer() {
       setTimeStr(`0:00 / ${formatTime(audio.duration)}`);
     };
 
+    // Without this a missing recording leaves the button stuck on "buffering...".
+    const onError = () => {
+      setBtnLabel('play');
+      setBtnDisabled(false);
+      setTimeStr('the recording could not be loaded');
+    };
+
+    audio.addEventListener('error', onError);
     audio.addEventListener('timeupdate', onTimeUpdate);
     audio.addEventListener('loadedmetadata', onLoadedMetadata);
     audio.addEventListener('ended', onEnded);
 
     return () => {
+      audio.removeEventListener('error', onError);
       audio.removeEventListener('timeupdate', onTimeUpdate);
       audio.removeEventListener('loadedmetadata', onLoadedMetadata);
       audio.removeEventListener('ended', onEnded);
@@ -53,6 +62,10 @@ export default function AudioPlayer() {
     if (!audio) return;
 
     if (audio.paused) {
+      if (audio.error) {
+        setTimeStr('the recording could not be loaded');
+        return;
+      }
       setBtnLabel('buffering...');
       setBtnDisabled(true);
 
@@ -77,10 +90,12 @@ export default function AudioPlayer() {
   };
 
   return (
-    <section className="tile voice-tile">
-      <h3>use headphones (its a rant)</h3>
-      <p className="lede">Some things are better heard than read.</p>
-      <div className="voice">
+    <section className="voice">
+      <div>
+        <h3>use headphones (its a rant)</h3>
+        <p className="lede">Some things are better heard than read.</p>
+      </div>
+      <div className="voice-player">
         <button type="button" className="btn" onClick={handlePlayPause} disabled={btnDisabled}>
           {btnLabel}
         </button>

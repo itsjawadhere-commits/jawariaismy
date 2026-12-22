@@ -1,4 +1,5 @@
 'use client';
+/* eslint-disable @next/next/no-img-element */
 
 import { useEffect, useState } from 'react';
 import { PROMISES } from '../lib/data/promises';
@@ -69,17 +70,18 @@ export default function PromiseJar() {
   };
 
   return (
-    <section className="tile promise-tile">
-      <h3>the promise jar</h3>
-      <p className="lede">small things i swear to you</p>
-      <div className="jar" id="jar-wrap">
-        <p id="jar-slip" className={slipVisible ? 'show' : ''} aria-live="polite">
+    <section className="promise">
+      <img className="jar" src="/night/jar.webp" alt="" width={760} height={940} loading="lazy" />
+      <div className="promise-text" id="jar-wrap">
+        <h3>the promise jar</h3>
+        <p className="lede">small things i swear to you</p>
+        <p id="jar-slip" className={`slip${slipVisible ? ' show' : ''}`} aria-live="polite">
           {slipText}
         </p>
+        <button type="button" className="btn" onClick={handleUnfold} disabled={btnDisabled}>
+          {btnText}
+        </button>
       </div>
-      <button type="button" className="btn" onClick={handleUnfold} disabled={btnDisabled}>
-        {btnText}
-      </button>
     </section>
   );
 }

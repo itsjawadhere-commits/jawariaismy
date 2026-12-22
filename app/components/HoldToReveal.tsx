@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import MoonPhase, { MOON_FRAMES } from './MoonPhase';
 
 export default function HoldToReveal() {
   const [progress, setProgress] = useState(0);
@@ -66,10 +67,17 @@ export default function HoldToReveal() {
     };
   }, [revealed]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Holding waxes the moon from new to the one on October 6.
+  const frame = revealed
+    ? MOON_FRAMES - 1
+    : Math.min(MOON_FRAMES - 1, Math.floor((progress / 100) * MOON_FRAMES));
+
   return (
-    <section className="tile hold-tile">
+    <section className="hold">
       <h3>don&apos;t rush</h3>
-      {!containerHidden && (
+      {containerHidden ? (
+        <MoonPhase frame={frame} className="hold-moon" />
+      ) : (
         <button
           id="hold-btn"
           type="button"
@@ -79,9 +87,9 @@ export default function HoldToReveal() {
           onKeyUp={handleKeyUp}
           onBlur={end}
           onContextMenu={(e) => e.preventDefault()}
-          style={{ '--p': `${progress}%` } as React.CSSProperties}
         >
-          <span>press and hold</span>
+          <MoonPhase frame={frame} className="hold-moon" />
+          <span className="hold-label">press and hold</span>
         </button>
       )}
       <p id="secret-message" className={revealed ? 'show' : ''} aria-live="polite">

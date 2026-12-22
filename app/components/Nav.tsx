@@ -9,16 +9,20 @@ const LINKS = [
   { href: '/things-i-noticed', label: 'impressions' },
 ];
 
-export default function Nav() {
+export function NavLinks() {
   const pathname = usePathname();
 
+  return LINKS.map(({ href, label }) => (
+    <Link key={href} href={href} aria-current={pathname === href ? 'page' : undefined}>
+      {label}
+    </Link>
+  ));
+}
+
+export default function Nav() {
   return (
-    <nav className="dock" aria-label="main">
-      {LINKS.map(({ href, label }) => (
-        <Link key={href} href={href} aria-current={pathname === href ? 'page' : undefined}>
-          {label}
-        </Link>
-      ))}
+    <nav className="top-nav" aria-label="main">
+      <NavLinks />
     </nav>
   );
 }

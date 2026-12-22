@@ -20,8 +20,8 @@ export default function BirthdaySection() {
   if (!isBirthday) return null;
 
   return (
-    <section id="birthday-gate" className="band paper">
-      <div className="letter">
+    <section id="birthday-gate" className="letter-section">
+      <div className="paper letter">
         <h2>
           Happy Birthday, My Jawaria
         </h2>

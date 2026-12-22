@@ -27,11 +27,11 @@ export default function DaysMet() {
   if (!visible) return null;
 
   return (
-    <section className="count-wide full" id="days-met-section">
-      <div id="days-met-counter" className="figure">
+    <p className="count-line" id="days-met-section">
+      <span id="days-met-counter" className="figure">
         {counter}
-      </div>
-      <p id="days-met-label">{label}</p>
-    </section>
+      </span>{' '}
+      <span id="days-met-label">{label}</span>
+    </p>
   );
 }
