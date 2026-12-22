@@ -1,6 +1,6 @@
 import MainContent from './components/MainContent';
-import RevealObserver from './components/RevealObserver';
-import ChapterDivider from './components/ChapterDivider';
+import Chapter from './components/Chapter';
+import SiteFooter from './components/SiteFooter';
 import Hero from './components/Hero';
 import AnniversaryLetter from './components/AnniversaryLetter';
 import DaysSince from './components/DaysSince';
@@ -22,8 +22,6 @@ import BirthdaySection from './components/BirthdaySection';
 export default function Home() {
   return (
     <MainContent>
-      <RevealObserver />
-
       {/* HERO — stands alone, before the chapters begin */}
       <Hero />
 
@@ -31,13 +29,16 @@ export default function Home() {
       <AnniversaryLetter />
 
       {/* ============ CHAPTER I — THE BEGINNING ============ */}
-      <ChapterDivider
+      <Chapter
         numeral="i."
         title="The Beginning"
         epigraph="How everything started, and the shape of the sky the night it did."
-      />
+        tone="ground"
+      >
 
       <DaysSince />
+
+      <MoonSection />
 
       <Timeline
         heading="The Phases"
@@ -57,68 +58,72 @@ export default function Home() {
         ]}
       />
 
-      <MoonSection />
+      </Chapter>
 
       {/* ============ CHAPTER II — SHARED MEMORIES ============ */}
-      <ChapterDivider
+      <Chapter
         numeral="ii."
         title="Shared Memories"
         epigraph="Moments that slowly became part of our story."
-      />
+        tone="panel"
+      >
 
       <MoodCheck />
       <OddsSection />
       <ScatteredNotes />
 
+      </Chapter>
+
       {/* ============ CHAPTER III — HIDDEN FEELINGS ============ */}
-      <ChapterDivider
+      <Chapter
         numeral="iii."
         title="Hidden Feelings"
         epigraph="Things I don't say often enough, kept somewhere you have to look for them."
-      />
+        tone="berry"
+      >
 
-      <section className="section-padding reveal">
-        <p className="mono" style={{ marginBottom: '0.5rem' }}>
-          scratch to reveal
-        </p>
-        <p className="serif" style={{ opacity: 0.6, fontSize: '1rem', marginBottom: '1rem' }}>
-          something i&apos;ve been holding for you
-        </p>
+      <section className="tile scratch-tile">
+        <h3>scratch to reveal</h3>
+        <p className="lede">something i&apos;ve been holding for you</p>
         <ScratchCard />
-        <p id="scratch-hint" className="mono">
-          use your finger or mouse to scratch
-        </p>
+        <p id="scratch-hint">use your finger or mouse to scratch</p>
       </section>
 
-      <ReasonsGenerator />
       <HoldToReveal />
+      <ReasonsGenerator />
+
+      </Chapter>
 
       {/* ============ CHAPTER IV — PROMISES ============ */}
-      <ChapterDivider
+      <Chapter
         numeral="iv."
         title="Promises"
         epigraph="Commitments, hopes, and the things I'm sure of even when nothing else is."
-      />
+        tone="ground"
+      >
 
       <PromiseJar />
-      <Constellation />
       <AudioPlayer />
+      <Constellation />
+
+      </Chapter>
 
       {/* ============ CHAPTER V — DREAMS & FUTURE TOGETHER ============ */}
-      <ChapterDivider
+      <Chapter
         numeral="v."
         title="Dreams"
         epigraph="Future adventures, plans, and a story that keeps going past this page."
-      />
+        tone="gold"
+      >
 
       <ThingsToDoTimeline />
 
       <DaysMet />
+      </Chapter>
+
       <BirthdaySection />
 
-      <footer className="section-padding">
-        <p className="mono">for you, my love</p>
-      </footer>
+      <SiteFooter>for you, my love</SiteFooter>
     </MainContent>
   );
 }

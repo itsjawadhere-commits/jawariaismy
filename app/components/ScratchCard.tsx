@@ -15,19 +15,19 @@ export default function ScratchCard() {
 
     const ctx = canvas.getContext('2d')!;
 
-    // Gold-tinted dark overlay layer
+    // Gold foil layer
     const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-    grad.addColorStop(0, '#1a1408');
-    grad.addColorStop(1, '#251d0a');
+    grad.addColorStop(0, '#e6bf78');
+    grad.addColorStop(1, '#c08f45');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     // Hint text on the scratch layer
-    ctx.fillStyle = 'rgba(207,170,110,0.5)';
-    ctx.font = '11px "Space Mono", monospace';
+    ctx.fillStyle = '#3a1016';
+    ctx.font = `600 16px ${getComputedStyle(canvas).fontFamily}`;
     ctx.textAlign = 'center';
-    ctx.fillText('scratch here ✦', canvas.width / 2, canvas.height / 2 - 8);
-    ctx.fillText('something is waiting', canvas.width / 2, canvas.height / 2 + 10);
+    ctx.fillText('scratch here', canvas.width / 2, canvas.height / 2 - 6);
+    ctx.fillText('something is waiting', canvas.width / 2, canvas.height / 2 + 18);
 
     ctx.globalCompositeOperation = 'destination-out';
 
@@ -35,7 +35,7 @@ export default function ScratchCard() {
 
     const scratch = (x: number, y: number) => {
       ctx.beginPath();
-      ctx.arc(x, y, 22, 0, Math.PI * 2);
+      ctx.arc(x, y, 28, 0, Math.PI * 2);
       ctx.fill();
     };
 

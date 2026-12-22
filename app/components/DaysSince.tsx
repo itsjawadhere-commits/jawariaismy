@@ -15,15 +15,11 @@ export default function DaysSince() {
   }, []);
 
   return (
-    <section className="section-padding reveal">
-      <div
-        id="days-since-counter"
-        className="serif"
-        style={{ fontSize: 'clamp(3rem, 10vw, 6rem)', color: 'var(--accent-gold)' }}
-      >
+    <section className="tile count-tile">
+      <div id="days-since-counter" className="figure">
         {days}
       </div>
-      <p className="mono">days since you got jealous that night and became mine.</p>
+      <p>days since you got jealous that night and became mine.</p>
     </section>
   );
 }

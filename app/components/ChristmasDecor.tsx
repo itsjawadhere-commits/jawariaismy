@@ -11,7 +11,7 @@ const round = (n: number) => Math.round(n * 10) / 10;
 function StringLights() {
   const swags = Array.from({ length: SWAGS }, (_, i) => i);
   return (
-    <svg className="xmas-lights" width={SWAG * SWAGS} height="60">
+    <svg width={SWAG * SWAGS} height="60">
       {swags.map((i) => (
         <path
           key={i}
@@ -77,13 +77,6 @@ const TREE_LIGHTS: [number, number, number][] = [
 function LitTree() {
   return (
     <svg className="xmas-tree" viewBox="0 0 200 250">
-      <defs>
-        <radialGradient id="xmas-tree-glow">
-          <stop offset="0" stopColor="#ffd58a" stopOpacity="0.2" />
-          <stop offset="1" stopColor="#ffd58a" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <ellipse cx="100" cy="145" rx="100" ry="105" fill="url(#xmas-tree-glow)" />
       <path d={fir(100, 246, 222, 6)} className="xmas-tree-body" />
       <path
         d="M100 9L103.4 19.4H114.3L105.5 25.8L108.8 36.2L100 29.8L91.2 36.2L94.5 25.8L85.7 19.4H96.6Z"
@@ -104,18 +97,24 @@ function LitTree() {
   );
 }
 
-export default function ChristmasDecor() {
+/** The snowy forest and lit tree. Stands in the hero and again in the footer. */
+export function WinterScene() {
   return (
-    <div className="xmas-decor" aria-hidden="true">
+    <div className="xmas-scene" aria-hidden="true">
+      <svg className="xmas-forest" viewBox="0 0 1600 280" preserveAspectRatio="xMidYMax slice">
+        <path d={FAR} className="xmas-far" />
+        <path d={NEAR} className="xmas-near" />
+        <path d="M0 256Q220 236 470 254T980 250T1600 246V280H0Z" className="xmas-snow" />
+      </svg>
+      <LitTree />
+    </div>
+  );
+}
+
+export default function ChristmasLights() {
+  return (
+    <div className="xmas-lights" aria-hidden="true">
       <StringLights />
-      <div className="xmas-scene">
-        <svg className="xmas-forest" viewBox="0 0 1600 280" preserveAspectRatio="xMidYMax slice">
-          <path d={FAR} className="xmas-far" />
-          <path d={NEAR} className="xmas-near" />
-          <path d="M0 256Q220 236 470 254T980 250T1600 246V280H0Z" className="xmas-snow" />
-        </svg>
-        <LitTree />
-      </div>
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { PROMISES } from '../lib/data/promises';
 
 export default function PromiseJar() {
   const [slipText, setSlipText] = useState('tap to unfold a promise');
-  const [slipVisible, setSlipVisible] = useState(false);
+  const [slipVisible, setSlipVisible] = useState(true);
   const [btnText, setBtnText] = useState('unfold one');
   const [btnDisabled, setBtnDisabled] = useState(false);
 
@@ -69,28 +69,15 @@ export default function PromiseJar() {
   };
 
   return (
-    <section className="section-padding reveal">
-      <p className="mono" style={{ marginBottom: '0.5rem' }}>
-        the promise jar
-      </p>
-      <p className="serif" style={{ opacity: 0.6, fontSize: '1rem', marginBottom: '1rem' }}>
-        small things i swear to you
-      </p>
-      <div className="jar-wrap" id="jar-wrap">
-        <div className="jar-lid" />
-        <div className="jar-body">
-          <div className="jar-glow" />
-          <p id="jar-slip" className={`jar-slip${slipVisible ? ' show' : ''}`}>
-            {slipText}
-          </p>
-        </div>
+    <section className="tile promise-tile">
+      <h3>the promise jar</h3>
+      <p className="lede">small things i swear to you</p>
+      <div className="jar" id="jar-wrap">
+        <p id="jar-slip" className={slipVisible ? 'show' : ''} aria-live="polite">
+          {slipText}
+        </p>
       </div>
-      <button
-        id="promise-btn"
-        onClick={handleUnfold}
-        disabled={btnDisabled}
-        style={btnDisabled ? { opacity: 0.4 } : {}}
-      >
+      <button type="button" className="btn" onClick={handleUnfold} disabled={btnDisabled}>
         {btnText}
       </button>
     </section>

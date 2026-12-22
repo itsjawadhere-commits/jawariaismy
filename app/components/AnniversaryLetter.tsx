@@ -17,14 +17,14 @@ export default function AnniversaryLetter() {
   if (!show) return null;
 
   return (
-    <section id="anniversary-letter" className="anniv-letter section-padding">
-      <h2 className="serif anniv-heading">{ANNIVERSARY_HEADING}</h2>
-      <div className="anniv-body">
-        {ANNIVERSARY_LETTER.map((p, i) => (
-          <p key={i} className="serif">
-            {p}
-          </p>
-        ))}
+    <section id="anniversary-letter" className="band paper">
+      <div className="letter">
+        <h2>{ANNIVERSARY_HEADING}</h2>
+        <div className="letter-body">
+          {ANNIVERSARY_LETTER.map((p, i) => (
+            <p key={i}>{p}</p>
+          ))}
+        </div>
       </div>
     </section>
   );

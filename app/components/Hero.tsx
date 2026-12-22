@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { isAnniversaryDay } from '../lib/anniversary';
+import { WinterScene } from './ChristmasDecor';
 
 const SCRAMBLE_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*';
 const NAME = 'Jawaria';
@@ -135,28 +136,25 @@ export default function Hero() {
   };
 
   return (
-    <section className={`section-padding${anniv ? ' anniv-hero-section' : ''}`}>
-      <p id="time-greeting" className="mono greeting-text">
-        {anniv ? 'today the whole sky is celebrating,' : greeting}
-      </p>
-      <h1
-        className="name serif"
-        data-value={NAME}
-        onMouseOver={handleMouseOver}
-      >
-        {displayName}
-      </h1>
-      <div id="countdown" className={anniv ? 'serif anniv-hero' : 'mono'}>
-        {countdown}
-      </div>
-      <p className="mono">{subtext}</p>
-      {anniv ? (
-        <p className="mono return-whisper">
-          and somehow, i still want every tomorrow with you.
+    <section className="hero">
+      <WinterScene />
+      <div className="hero-text">
+        <p className="hero-greeting">
+          {anniv ? 'today the whole sky is celebrating,' : greeting}
         </p>
-      ) : (
-        whisper && <p className="mono return-whisper">{whisper}</p>
-      )}
+        <h1 aria-label={NAME} onMouseOver={handleMouseOver}>
+          {displayName}
+        </h1>
+        <div className="hero-count">
+          <p id="countdown">{countdown}</p>
+          <p>{subtext}</p>
+        </div>
+        {anniv ? (
+          <p className="hero-whisper">and somehow, i still want every tomorrow with you.</p>
+        ) : (
+          whisper && <p className="hero-whisper">{whisper}</p>
+        )}
+      </div>
     </section>
   );
 }

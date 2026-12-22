@@ -27,17 +27,11 @@ export default function DaysMet() {
   if (!visible) return null;
 
   return (
-    <section className="section-padding reveal" id="days-met-section">
-      <div
-        id="days-met-counter"
-        className="serif"
-        style={{ fontSize: 'clamp(3rem, 10vw, 6rem)', color: 'var(--accent-gold)' }}
-      >
+    <section className="count-wide full" id="days-met-section">
+      <div id="days-met-counter" className="figure">
         {counter}
       </div>
-      <p className="mono" id="days-met-label">
-        {label}
-      </p>
+      <p id="days-met-label">{label}</p>
     </section>
   );
 }

@@ -27,7 +27,7 @@ export default function Constellation() {
     const ctx = canvas.getContext('2d')!;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    ctx.strokeStyle = 'rgba(207,170,110,0.35)';
+    ctx.strokeStyle = 'rgba(230,191,120,0.6)';
     ctx.lineWidth = 1;
     linesRef.current.forEach((l) => {
       ctx.beginPath();
@@ -38,8 +38,8 @@ export default function Constellation() {
 
     starsRef.current.forEach((s) => {
       ctx.beginPath();
-      ctx.arc(s.x, s.y, s.connected ? 4 : 2.5, 0, Math.PI * 2);
-      ctx.fillStyle = s.connected ? 'rgba(207,170,110,1)' : 'rgba(245,245,245,0.6)';
+      ctx.arc(s.x, s.y, s.connected ? 5.5 : 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = s.connected ? 'rgba(207,170,110,1)' : 'rgba(251,243,236,0.85)';
       ctx.shadowBlur = s.connected ? 10 : 4;
       ctx.shadowColor = 'rgba(207,170,110,0.8)';
       ctx.fill();
@@ -140,13 +140,17 @@ export default function Constellation() {
   };
 
   return (
-    <section className="section-padding reveal">
-      <p className="mono" style={{ marginBottom: '0.5rem' }}>
-        draw our constellation
-      </p>
-      <p className="serif" style={{ opacity: 0.6, fontSize: '1rem', marginBottom: '0.5rem' }}>
-        connect the stars, see what we become
-      </p>
+    <section className="tile full sky-tile">
+      <div className="sky-text">
+        <h3>draw our constellation</h3>
+        <p className="lede">connect the stars, see what we become</p>
+        <p id="constellation-msg" className={msgVisible ? 'show' : ''} aria-live="polite">
+          {msg}
+        </p>
+        <button type="button" className="btn" onClick={handleReset}>
+          reset the sky
+        </button>
+      </div>
       <div className="constellation-wrap">
         <canvas
           id="constellation-canvas"
@@ -155,12 +159,6 @@ export default function Constellation() {
           onTouchStart={handleTouch}
         />
       </div>
-      <p id="constellation-msg" className={msgVisible ? 'show' : ''}>
-        {msg}
-      </p>
-      <button id="constellation-reset" onClick={handleReset}>
-        reset the sky
-      </button>
     </section>
   );
 }

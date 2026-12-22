@@ -104,24 +104,7 @@ export default function MemoryJar() {
   const isFirstPull = stage === 'idle' && pos === 0;
 
   return (
-    <section className="section-padding reveal memjar-section">
-      <p className="mono" style={{ marginBottom: '0.5rem' }}>in person</p>
-      <h2
-        className="serif"
-        style={{
-          fontStyle: 'italic',
-          fontSize: 'clamp(1.8rem, 5vw, 2.8rem)',
-          fontWeight: 300,
-          letterSpacing: '0.01em',
-          marginBottom: '0.6rem',
-        }}
-      >
-        Things I Noticed About You
-      </h2>
-      <p className="serif" style={{ opacity: 0.55, fontSize: '1rem', marginBottom: '2.5rem' }}>
-        every glance, every little thing, kept in one place for you.
-      </p>
-
+    <section className="memjar">
       <div className="memjar-illustration" aria-hidden="true">
         <svg viewBox="0 0 220 280" className="memjar-svg" xmlns="http://www.w3.org/2000/svg">
           <ellipse cx="110" cy="240" rx="70" ry="14" className="memjar-shadow" />
@@ -171,16 +154,25 @@ export default function MemoryJar() {
         </svg>
       </div>
 
-      <button className="memjar-btn" onClick={handlePull} disabled={stage === 'lifting' || stage === 'unfolding'}>
-        {isFirstPull ? 'pull out a memory' : 'pull out another memory'}
-      </button>
-
-      <div className="memjar-note-stage">
-        {pos > 0 && (
-          <div className={`memjar-note memjar-note-${stage}`}>
-            <p className="serif memjar-note-text">{currentText}</p>
-          </div>
-        )}
+      <div className="memjar-text">
+        <p className="lede">in person</p>
+        <h1>Things I Noticed About You</h1>
+        <p className="lede">every glance, every little thing, kept in one place for you.</p>
+        <button
+          type="button"
+          className="btn"
+          onClick={handlePull}
+          disabled={stage === 'lifting' || stage === 'unfolding'}
+        >
+          {isFirstPull ? 'pull out a memory' : 'pull out another memory'}
+        </button>
+        <div className="memjar-note-stage" aria-live="polite">
+          {pos > 0 && (
+            <div className={`memjar-note memjar-note-${stage}`}>
+              <p>{currentText}</p>
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );

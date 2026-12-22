@@ -77,35 +77,20 @@ export default function AudioPlayer() {
   };
 
   return (
-    <section className="section-padding reveal">
-      <p className="mono" style={{ marginBottom: '2rem' }}>
-        use headphones (its a rant)
-      </p>
-      <div className="audio-container">
-        <button
-          id="play-pause-btn"
-          className="mono"
-          onClick={handlePlayPause}
-          disabled={btnDisabled}
-        >
+    <section className="tile voice-tile">
+      <h3>use headphones (its a rant)</h3>
+      <p className="lede">Some things are better heard than read.</p>
+      <div className="voice">
+        <button type="button" className="btn" onClick={handlePlayPause} disabled={btnDisabled}>
           {btnLabel}
         </button>
         <div className="audio-track">
-          <div
-            id="audio-fill"
-            className="audio-fill"
-            style={{ width: `${fillPct}%` }}
-          />
+          <div className="audio-fill" style={{ width: `${fillPct}%` }} />
         </div>
-        <p id="audio-time" className="mono">
-          {timeStr}
-        </p>
+        <p id="audio-time">{timeStr}</p>
         {/* Place your audio file at public/Audio Note.mp4 */}
         <audio id="voice-note" ref={audioRef} src="/Audio%20Note.mp4" />
       </div>
-      <p className="serif" style={{ maxWidth: 500, opacity: 0.8, fontSize: '1.2rem', marginTop: '2rem' }}>
-        Some things are better heard than read.
-      </p>
     </section>
   );
 }

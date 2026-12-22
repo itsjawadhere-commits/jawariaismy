@@ -1,14 +1,13 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import { cormorantGaramond, spaceMono, notoNastaliqUrdu } from './fonts';
-import CustomCursor from './components/CustomCursor';
-import ScrollThread from './components/ScrollThread';
+import { gloock, figtree, notoNastaliqUrdu } from './fonts';
+import TabTitle from './components/TabTitle';
 import Nav from './components/Nav';
 import BackToTop from './components/BackToTop';
 import AmbientParticles from './components/AmbientParticles';
 import SiteFireworks from './components/SiteFireworks';
 import BackgroundMusic from './components/BackgroundMusic';
-import ChristmasDecor from './components/ChristmasDecor';
+import ChristmasLights from './components/ChristmasDecor';
 import { SEASON_SCRIPT } from './lib/christmas';
 
 export const metadata: Metadata = {
@@ -41,20 +40,18 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning // SEASON_SCRIPT sets data-season before hydration
-      className={`${cormorantGaramond.variable} ${spaceMono.variable} ${notoNastaliqUrdu.variable}`}
+      className={`${gloock.variable} ${figtree.variable} ${notoNastaliqUrdu.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: SEASON_SCRIPT }} />
       </head>
       <body>
-        <CustomCursor />
-        <Nav />
-        <ChristmasDecor />
+        <TabTitle />
+        <ChristmasLights />
         <AmbientParticles />
         <SiteFireworks />
-        <div className="grain" />
-        <ScrollThread />
         {children}
+        <Nav />
         <BackToTop />
         <BackgroundMusic />
       </body>

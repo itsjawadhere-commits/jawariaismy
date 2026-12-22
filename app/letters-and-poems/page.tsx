@@ -1,6 +1,6 @@
-import EnvelopeCard, { EnvelopeItem } from '../components/EnvelopeCard';
+import EnvelopeList, { EnvelopeItem } from '../components/EnvelopeList';
 import MainContent from '../components/MainContent';
-import RevealObserver from '../components/RevealObserver';
+import SiteFooter from '../components/SiteFooter';
 
 const items: EnvelopeItem[] = [
   {
@@ -74,52 +74,17 @@ And so is the rebirth.`,
 export default function LettersAndPoems() {
   return (
     <MainContent>
-      <RevealObserver />
-
-      {/* Page Header */}
-      <section className="section-padding reveal" style={{ minHeight: 'auto', paddingBottom: '4vh' }}>
-        <p className="mono" style={{ marginBottom: '0.5rem' }}>a growing collection</p>
-        <h1
-          className="serif"
-          style={{
-            fontFamily: 'var(--serif-font)',
-            fontStyle: 'italic',
-            fontSize: 'clamp(2rem, 6vw, 3.5rem)',
-            fontWeight: 300,
-            letterSpacing: '0.02em',
-            color: 'var(--text-color)',
-          }}
-        >
-          letters &amp; poems
-        </h1>
-        <p
-          className="serif"
-          style={{ opacity: 0.5, fontSize: '1rem', marginTop: '0.8rem' }}
-        >
-          everything sealed, everything yours. click to open.
-        </p>
-      </section>
-
-      {/* Envelopes */}
-      <section
-        className="section-padding reveal"
-        style={{
-          minHeight: 'auto',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '6vh',
-          alignItems: 'center',
-          paddingTop: '2vh',
-        }}
-      >
-        {items.map((item) => (
-          <EnvelopeCard key={item.id} item={item} />
-        ))}
-      </section>
-
-      <footer className="section-padding" style={{ minHeight: 'auto', paddingTop: '4vh' }}>
-        <p className="mono">more arriving soon ✦</p>
-      </footer>
+      <div className="page">
+        <header className="page-head">
+          <h1>letters &amp; poems</h1>
+          <div>
+            <p>a growing collection</p>
+            <p>everything sealed, everything yours. click to open.</p>
+          </div>
+        </header>
+        <EnvelopeList items={items} />
+      </div>
+      <SiteFooter>more arriving soon ✦</SiteFooter>
     </MainContent>
   );
 }

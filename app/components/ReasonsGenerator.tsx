@@ -78,35 +78,31 @@ export default function ReasonsGenerator() {
   };
 
   return (
-    <section className="section-padding reveal" ref={sectionRef}>
-      <p className="mono" style={{ marginBottom: '0.5rem' }}>
-        why i love you, jawaria
+    <section className="reasons full" ref={sectionRef}>
+      <h3>why i love you, jawaria</h3>
+      <p id="reason-text" style={{ opacity }}>
+        {REASONS[ORDER[index]]}
       </p>
-      <div className="generator-container" style={{ marginTop: '2rem' }}>
-        <p id="reason-text" className="serif" style={{ opacity }}>
-          {REASONS[ORDER[index]]}
-        </p>
-        <div className="generator-controls">
-          <button
-            className="generator-nav"
-            onClick={() => handleManual(-1)}
-            disabled={index === 0}
-            aria-label="previous reason"
-          >
-            ←
-          </button>
-          <span className="mono" style={{ opacity: 0.35, fontSize: '0.65rem' }}>
-            {pausedRef.current ? 'lingering' : 'drifting on its own'}
-          </span>
-          <button
-            className="generator-nav"
-            onClick={() => handleManual(1)}
-            disabled={index === ORDER.length - 1}
-            aria-label="next reason"
-          >
-            →
-          </button>
-        </div>
+      <div className="reasons-controls">
+        <button
+          type="button"
+          className="round-btn"
+          onClick={() => handleManual(-1)}
+          disabled={index === 0}
+          aria-label="previous reason"
+        >
+          ←
+        </button>
+        <button
+          type="button"
+          className="round-btn"
+          onClick={() => handleManual(1)}
+          disabled={index === ORDER.length - 1}
+          aria-label="next reason"
+        >
+          →
+        </button>
+        <span>{pausedRef.current ? 'lingering' : 'drifting on its own'}</span>
       </div>
     </section>
   );

@@ -27,15 +27,14 @@ The `AudioPlayer` component already points at `/Audio%20Note.mp4`.
 
 ```
 app/
-  layout.tsx              Root layout: fonts, <CustomCursor/>, .grain overlay, <ScrollThread/>
+  layout.tsx              Root layout: fonts, dock navigation, background canvases, music
   page.tsx                Single route "/" — assembles every section in original order
-  globals.css             All former inline <style> CSS, ported 1:1 (vars, keyframes,
-                           component classes, responsive breakpoints), plus Tailwind directives
+  globals.css             Design tokens (top of file), then styles by section
   components/
     MainContent.tsx        Client: body overflow + fade-in (#main-content / .content-visible)
-    RevealObserver.tsx     Client: IntersectionObserver for .reveal and .trait-item (blur-focus)
-    CustomCursor.tsx        Client: custom dot cursor + hover-grow + tab-title-on-blur
-    ScrollThread.tsx        Client: left-edge scroll progress line
+    TabTitle.tsx           Client: swaps the tab title while the page is in the background
+    Chapter.tsx            Full-width colour band with a sticky title and a grid of tiles
+    ChristmasDecor.tsx     December string lights and forest (see lib/christmas.ts)
     Hero.tsx                 Client: PKT greeting, name-scramble effect, March 31 countdown
     DaysSince.tsx             Client: days since Oct 6, 2025 counter
     Timeline.tsx              Reusable timeline (used for "The Phases" and "Things I wanna do")

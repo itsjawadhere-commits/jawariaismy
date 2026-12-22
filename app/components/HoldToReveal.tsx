@@ -67,31 +67,26 @@ export default function HoldToReveal() {
   }, [revealed]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <section className="section-padding">
-      <p className="mono">don&apos;t rush</p>
-      <div className={`hold-container${containerHidden ? ' completed' : ''}`}>
+    <section className="tile hold-tile">
+      <h3>don&apos;t rush</h3>
+      {!containerHidden && (
         <button
           id="hold-btn"
-          className="serif"
+          type="button"
           onMouseDown={start}
           onTouchStart={start}
           onKeyDown={handleKeyDown}
           onKeyUp={handleKeyUp}
           onBlur={end}
+          onContextMenu={(e) => e.preventDefault()}
+          style={{ '--p': `${progress}%` } as React.CSSProperties}
         >
-          press and hold
+          <span>press and hold</span>
         </button>
-        <div
-          id="progress-fill"
-          className="progress-track"
-          style={{ width: `${progress}%` }}
-        />
-      </div>
-      <div id="secret-message" className={`hidden-content${revealed ? ' revealed' : ''}`}>
-        <p className="serif" style={{ fontSize: '2rem', color: 'var(--accent-gold)' }}>
-          Every clock I own runs slower on the days I get to talk to you.
-        </p>
-      </div>
+      )}
+      <p id="secret-message" className={revealed ? 'show' : ''} aria-live="polite">
+        {revealed && 'Every clock I own runs slower on the days I get to talk to you.'}
+      </p>
     </section>
   );
 }
