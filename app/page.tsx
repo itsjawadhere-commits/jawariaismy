@@ -15,7 +15,6 @@ import PromiseJar from './components/PromiseJar';
 import HoldToReveal from './components/HoldToReveal';
 import Constellation from './components/Constellation';
 import AudioPlayer from './components/AudioPlayer';
-import ReservedFrames from './components/ReservedFrames';
 import ThingsToDoTimeline from './components/ThingsToDoTimeline';
 import DaysMet from './components/DaysMet';
 import BirthdaySection from './components/BirthdaySection';
@@ -112,7 +111,6 @@ export default function Home() {
         epigraph="Future adventures, plans, and a story that keeps going past this page."
       />
 
-      <ReservedFrames />
       <ThingsToDoTimeline />
 
       <DaysMet />
