@@ -140,10 +140,11 @@ button:disabled {
   font: 500 1rem var(--ui);
   transition: background-color 0.2s ease, transform 0.16s var(--ease);
 }
-.btn:active:not(:disabled) {
+.btn:active:not(:disabled, [aria-disabled='true']) {
   transform: scale(0.97);
 }
-.btn:disabled {
+.btn:disabled,
+.btn[aria-disabled='true'] {
   background: color-mix(in srgb, var(--moonlight) 14%, transparent);
   color: var(--soft);
 }
@@ -164,7 +165,7 @@ button:disabled {
   opacity: 0.35;
 }
 @media (hover: hover) {
-  .btn:hover:not(:disabled) {
+  .btn:hover:not(:disabled, [aria-disabled='true']) {
     background: var(--lamp);
   }
   .round-btn:hover:not(:disabled) {
@@ -1014,53 +1015,41 @@ button:disabled {
   min-height: 220px;
   margin-top: 2.4rem;
 }
+/* A note folded across the middle. MemoryJar.tsx flies it out and opens the flap. */
 .memjar-note {
+  position: relative;
   max-width: 640px;
+  perspective: 1100px;
+  transform-origin: 50% 25%; /* the middle of the note while it is folded */
+  filter: drop-shadow(0 22px 26px rgba(2, 6, 14, 0.55));
+}
+.note-half {
+  display: flex;
+  align-items: center;
+  min-height: 190px;
   padding: clamp(1.6rem, 3vw, 2.8rem);
+  background: linear-gradient(#e4e8ec, #f0f2f4 49.7%, #cfd6dd 50%, #e8ecef 50.6%, #f1f3f5);
+  color: var(--paper-ink);
   font-size: clamp(1.5rem, 2.5vw, 2.1rem);
   line-height: 1.34;
   letter-spacing: -0.01em;
-  transform-origin: top center;
-  transform: translateY(24px) scale(0.96);
-  opacity: 0;
+  clip-path: inset(0 0 50%);
 }
-.memjar-note-idle {
-  transition: transform 0.26s var(--ease), opacity 0.26s ease;
+.note-flap {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
 }
-.memjar-note-lifting {
-  animation: memjarLift 0.42s var(--ease) forwards;
+.note-flap .note-half,
+.note-back {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(calc(50% - 0.5px) 0 0);
+  backface-visibility: hidden;
 }
-.memjar-note-unfolding {
-  animation: memjarUnfold 0.63s var(--ease) forwards;
-}
-.memjar-note-open {
-  transform: none;
-  opacity: 1;
-}
-/* out of the jar folded in half, then opened */
-@keyframes memjarLift {
-  from {
-    transform: translateY(36px) scale(0.96);
-    clip-path: inset(0 0 50%);
-    opacity: 0;
-  }
-  to {
-    transform: none;
-    clip-path: inset(0 0 50%);
-    opacity: 1;
-  }
-}
-@keyframes memjarUnfold {
-  from {
-    transform: none;
-    clip-path: inset(0 0 50%);
-    opacity: 1;
-  }
-  to {
-    transform: none;
-    clip-path: inset(0);
-    opacity: 1;
-  }
+.note-back {
+  background: linear-gradient(#dfe4e9, #c9d1d9);
+  transform: rotateY(180deg);
 }
 
 /* ===================== SMALL SCREENS ===================== */
@@ -1205,8 +1194,7 @@ button:disabled {
   html {
     scroll-behavior: auto;
   }
-  .tree-lights,
-  .memjar-note {
+  .tree-lights {
     animation: none !important;
   }
   .tree-lights {
