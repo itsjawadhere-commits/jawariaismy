@@ -36,6 +36,7 @@ app/
     Chapter.tsx            Chapter heading plus its sections
     NightScene.tsx         Treeline at the foot of a page; lit tree and snow in December
                            (see lib/christmas.ts). The home page footer uses the dawn version
+    ChristmasSong.tsx      Last Christmas in Spotify's player, December only
     MoonPhase.tsx          One frame of the moon sprite, new to October 6
     Hero.tsx                 Client: PKT greeting, name-scramble effect, March 31 countdown
     DaysSince.tsx             Client: days since Oct 6, 2025 counter
