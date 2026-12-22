@@ -1,33 +1,31 @@
+import MoonPhase from './MoonPhase';
+
 interface TimelineEntry {
   label: string;
   text: string;
+  /** Draws the moon at this frame above the entry; see MoonPhase. */
+  moon?: number;
 }
 
 interface TimelineProps {
   heading: string;
+  className?: string;
   entries: TimelineEntry[];
 }
 
-export default function Timeline({ heading, entries }: TimelineProps) {
+export default function Timeline({ heading, className = '', entries }: TimelineProps) {
   return (
-    <section className="section-padding">
-      <p className="mono" style={{ marginBottom: '4rem', fontSize: '1rem', letterSpacing: '0.1em' }}>
-        {heading}
-      </p>
-      <div className="timeline-container">
-        <div className="timeline-line" />
+    <section className={`steps ${className}`}>
+      <h3>{heading}</h3>
+      <ol>
         {entries.map((entry) => (
-          <div key={entry.label} className="timeline-entry reveal">
-            <div className="dot" />
-            <span className="mono" style={{ color: 'var(--accent-gold)' }}>
-              {entry.label}
-            </span>
-            <p className="serif" style={{ fontSize: '1.6rem', marginTop: '0.5rem', opacity: 0.9 }}>
-              {entry.text}
-            </p>
-          </div>
+          <li key={entry.label}>
+            {entry.moon !== undefined && <MoonPhase frame={entry.moon} />}
+            <span className="step-label">{entry.label}</span>
+            <p>{entry.text}</p>
+          </li>
         ))}
-      </div>
+      </ol>
     </section>
   );
 }

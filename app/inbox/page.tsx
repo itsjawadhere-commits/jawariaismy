@@ -96,18 +96,9 @@ export default function InboxPage() {
 
   return (
     <MainContent>
-      <section className="section-padding" style={{ minHeight: '100vh' }}>
-        <p className="mono" style={{ marginBottom: '0.5rem' }}>just for you</p>
-        <h1
-          className="serif"
-          style={{
-            fontStyle: 'italic',
-            fontSize: 'clamp(2rem, 6vw, 3.5rem)',
-            fontWeight: 300,
-            letterSpacing: '0.02em',
-            marginBottom: '2rem',
-          }}
-        >
+      <section className="page inbox">
+        <p className="lede">just for you</p>
+        <h1>
           Inbox
         </h1>
 
@@ -127,7 +118,7 @@ export default function InboxPage() {
             />
             <button
               type="submit"
-              className="memjar-btn"
+              className="btn"
               disabled={status === 'checking' || !passcode.trim()}
             >
               {status === 'checking' ? 'checking…' : 'unlock'}
@@ -145,18 +136,18 @@ export default function InboxPage() {
             </button>
 
             {messages.length === 0 ? (
-              <p className="mono journal-empty">nothing here yet.</p>
+              <p className="journal-empty">nothing here yet.</p>
             ) : (
               <div className="journal-entries" style={{ maxWidth: '640px' }}>
                 {messages.map((m) => (
                   <div className="journal-card" key={m.id}>
                     <div className="journal-card-top">
-                      <span className="mono journal-date">{formatDate(m.created_at)}</span>
-                      <span className="mono journal-badge shared">
+                      <span className="journal-date">{formatDate(m.created_at)}</span>
+                      <span className="journal-badge shared">
                         {m.source === 'journal' ? 'journal' : m.tag ?? 'unsaid'}
                       </span>
                     </div>
-                    <p className="serif journal-text">{m.message}</p>
+                    <p className="journal-text">{m.message}</p>
                   </div>
                 ))}
               </div>

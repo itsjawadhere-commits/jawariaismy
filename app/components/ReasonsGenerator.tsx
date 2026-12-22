@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Arrow from './Arrow';
 import { REASONS } from '../lib/data/reasons';
 
 // A shuffled, stable reading order — same for everyone, so "reason 14 of 204"
@@ -78,35 +79,31 @@ export default function ReasonsGenerator() {
   };
 
   return (
-    <section className="section-padding reveal" ref={sectionRef}>
-      <p className="mono" style={{ marginBottom: '0.5rem' }}>
-        why i love you, jawaria
+    <section className="reasons" ref={sectionRef}>
+      <h3>why i love you, jawaria</h3>
+      <p id="reason-text" style={{ opacity }}>
+        {REASONS[ORDER[index]]}
       </p>
-      <div className="generator-container" style={{ marginTop: '2rem' }}>
-        <p id="reason-text" className="serif" style={{ opacity }}>
-          {REASONS[ORDER[index]]}
-        </p>
-        <div className="generator-controls">
-          <button
-            className="generator-nav"
-            onClick={() => handleManual(-1)}
-            disabled={index === 0}
-            aria-label="previous reason"
-          >
-            ←
-          </button>
-          <span className="mono" style={{ opacity: 0.35, fontSize: '0.65rem' }}>
-            {pausedRef.current ? 'lingering' : 'drifting on its own'}
-          </span>
-          <button
-            className="generator-nav"
-            onClick={() => handleManual(1)}
-            disabled={index === ORDER.length - 1}
-            aria-label="next reason"
-          >
-            →
-          </button>
-        </div>
+      <div className="reasons-controls">
+        <button
+          type="button"
+          className="round-btn"
+          onClick={() => handleManual(-1)}
+          disabled={index === 0}
+          aria-label="previous reason"
+        >
+          <Arrow back />
+        </button>
+        <button
+          type="button"
+          className="round-btn"
+          onClick={() => handleManual(1)}
+          disabled={index === ORDER.length - 1}
+          aria-label="next reason"
+        >
+          <Arrow />
+        </button>
+        <span>{pausedRef.current ? 'lingering' : 'drifting on its own'}</span>
       </div>
     </section>
   );

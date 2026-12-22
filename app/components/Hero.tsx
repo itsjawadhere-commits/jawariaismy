@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { isAnniversaryDay } from '../lib/anniversary';
+import NightScene from './NightScene';
 
 const SCRAMBLE_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*';
 const NAME = 'Jawaria';
@@ -61,6 +62,7 @@ function getReturnWhisper(visitCount: number): string | null {
   return whispers[(visitCount - 2) % whispers.length];
 }
 
+/* eslint-disable @next/next/no-img-element */
 export default function Hero() {
   const [greeting, setGreeting] = useState('...');
   const [displayName, setDisplayName] = useState(NAME);
@@ -135,28 +137,32 @@ export default function Hero() {
   };
 
   return (
-    <section className={`section-padding${anniv ? ' anniv-hero-section' : ''}`}>
-      <p id="time-greeting" className="mono greeting-text">
-        {anniv ? 'today the whole sky is celebrating,' : greeting}
-      </p>
-      <h1
-        className="name serif"
-        data-value={NAME}
-        onMouseOver={handleMouseOver}
-      >
-        {displayName}
-      </h1>
-      <div id="countdown" className={anniv ? 'serif anniv-hero' : 'mono'}>
-        {countdown}
-      </div>
-      <p className="mono">{subtext}</p>
-      {anniv ? (
-        <p className="mono return-whisper">
-          and somehow, i still want every tomorrow with you.
+    <section className="hero">
+      <img
+        className="hero-moon"
+        src="/night/moon.webp"
+        alt=""
+        width={1100}
+        height={1100}
+        fetchPriority="high"
+      />
+      <NightScene />
+      <div className="hero-text">
+        <p className="hero-greeting">
+          {anniv ? 'today the whole sky is celebrating,' : greeting}
         </p>
-      ) : (
-        whisper && <p className="mono return-whisper">{whisper}</p>
-      )}
+        <h1 aria-label={NAME} onMouseOver={handleMouseOver}>
+          {displayName}
+        </h1>
+        <p className="hero-count">
+          <span id="countdown">{countdown}</span> <span>{subtext}</span>
+        </p>
+        {anniv ? (
+          <p className="hero-whisper">and somehow, i still want every tomorrow with you.</p>
+        ) : (
+          whisper && <p className="hero-whisper">{whisper}</p>
+        )}
+      </div>
     </section>
   );
 }

@@ -3,28 +3,26 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-export default function Nav() {
+const LINKS = [
+  { href: '/', label: 'home' },
+  { href: '/letters-and-poems', label: 'letters & poems' },
+  { href: '/things-i-noticed', label: 'impressions' },
+];
+
+export function NavLinks() {
   const pathname = usePathname();
 
+  return LINKS.map(({ href, label }) => (
+    <Link key={href} href={href} aria-current={pathname === href ? 'page' : undefined}>
+      {label}
+    </Link>
+  ));
+}
+
+export default function Nav() {
   return (
-    <nav className="site-nav">
-      <Link href="/" className={`site-nav-link${pathname === '/' ? ' active' : ''}`}>
-        home
-      </Link>
-      <span className="site-nav-sep">✦</span>
-      <Link
-        href="/letters-and-poems"
-        className={`site-nav-link${pathname === '/letters-and-poems' ? ' active' : ''}`}
-      >
-        letters &amp; poems
-      </Link>
-      <span className="site-nav-sep">✦</span>
-      <Link
-        href="/things-i-noticed"
-        className={`site-nav-link${pathname === '/things-i-noticed' ? ' active' : ''}`}
-      >
-        impressions
-      </Link>
+    <nav className="top-nav" aria-label="main">
+      <NavLinks />
     </nav>
   );
 }

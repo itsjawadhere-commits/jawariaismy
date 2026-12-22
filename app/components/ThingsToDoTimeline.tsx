@@ -3,6 +3,7 @@ import Timeline from './Timeline';
 export default function ThingsToDoTimeline() {
   return (
     <Timeline
+      className="wishes"
       heading="Things i wanna do when we meet"
       entries={[
         {

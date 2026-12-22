@@ -27,15 +27,16 @@ The `AudioPlayer` component already points at `/Audio%20Note.mp4`.
 
 ```
 app/
-  layout.tsx              Root layout: fonts, <CustomCursor/>, .grain overlay, <ScrollThread/>
+  layout.tsx              Root layout: fonts, navigation, background canvases, music
   page.tsx                Single route "/" — assembles every section in original order
-  globals.css             All former inline <style> CSS, ported 1:1 (vars, keyframes,
-                           component classes, responsive breakpoints), plus Tailwind directives
+  globals.css             Design tokens (top of file), then styles by section
   components/
     MainContent.tsx        Client: body overflow + fade-in (#main-content / .content-visible)
-    RevealObserver.tsx     Client: IntersectionObserver for .reveal and .trait-item (blur-focus)
-    CustomCursor.tsx        Client: custom dot cursor + hover-grow + tab-title-on-blur
-    ScrollThread.tsx        Client: left-edge scroll progress line
+    TabTitle.tsx           Client: swaps the tab title while the page is in the background
+    Chapter.tsx            Chapter heading plus its sections
+    NightScene.tsx         Treeline at the foot of a page; lit tree and snow in December
+                           (see lib/christmas.ts). The home page footer uses the dawn version
+    MoonPhase.tsx          One frame of the moon sprite, new to October 6
     Hero.tsx                 Client: PKT greeting, name-scramble effect, March 31 countdown
     DaysSince.tsx             Client: days since Oct 6, 2025 counter
     Timeline.tsx              Reusable timeline (used for "The Phases" and "Things I wanna do")
@@ -62,6 +63,12 @@ app/
     moodResponses.ts           8 mood -> response strings
     scatteredNotes.ts         20 scattered notes + their layout positions
 ```
+
+## Design
+
+The site is one night: it opens under the moon of October 6, 2025 (real phase) and the home
+page ends at sunrise. Pictures live in `public/night/` and are pre-rendered; the moon's surface
+map comes from the three.js examples (MIT). The design skills used are in `.claude/skills/`.
 
 ## Notes on the migration
 

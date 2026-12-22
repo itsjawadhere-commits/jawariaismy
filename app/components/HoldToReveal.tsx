@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import MoonPhase, { MOON_FRAMES } from './MoonPhase';
 
 export default function HoldToReveal() {
   const [progress, setProgress] = useState(0);
@@ -66,32 +67,34 @@ export default function HoldToReveal() {
     };
   }, [revealed]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Holding waxes the moon from new to the one on October 6.
+  const frame = revealed
+    ? MOON_FRAMES - 1
+    : Math.min(MOON_FRAMES - 1, Math.floor((progress / 100) * MOON_FRAMES));
+
   return (
-    <section className="section-padding">
-      <p className="mono">don&apos;t rush</p>
-      <div className={`hold-container${containerHidden ? ' completed' : ''}`}>
+    <section className="hold">
+      <h3>don&apos;t rush</h3>
+      {containerHidden ? (
+        <MoonPhase frame={frame} className="hold-moon" />
+      ) : (
         <button
           id="hold-btn"
-          className="serif"
+          type="button"
           onMouseDown={start}
           onTouchStart={start}
           onKeyDown={handleKeyDown}
           onKeyUp={handleKeyUp}
           onBlur={end}
+          onContextMenu={(e) => e.preventDefault()}
         >
-          press and hold
+          <MoonPhase frame={frame} className="hold-moon" />
+          <span className="hold-label">press and hold</span>
         </button>
-        <div
-          id="progress-fill"
-          className="progress-track"
-          style={{ width: `${progress}%` }}
-        />
-      </div>
-      <div id="secret-message" className={`hidden-content${revealed ? ' revealed' : ''}`}>
-        <p className="serif" style={{ fontSize: '2rem', color: 'var(--accent-gold)' }}>
-          Every clock I own runs slower on the days I get to talk to you.
-        </p>
-      </div>
+      )}
+      <p id="secret-message" className={revealed ? 'show' : ''} aria-live="polite">
+        {revealed && 'Every clock I own runs slower on the days I get to talk to you.'}
+      </p>
     </section>
   );
 }

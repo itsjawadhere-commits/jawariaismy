@@ -1,15 +1,14 @@
 import MainContent from '../components/MainContent';
-import RevealObserver from '../components/RevealObserver';
 import MemoryJar from '../components/MemoryJar';
+import SiteFooter from '../components/SiteFooter';
 
 export default function ThingsINoticed() {
   return (
     <MainContent>
-      <RevealObserver />
-      <MemoryJar />
-      <footer className="section-padding" style={{ minHeight: 'auto', paddingTop: '2vh' }}>
-        <p className="mono">cannot wait to meet you again to add more things</p>
-      </footer>
+      <div className="page">
+        <MemoryJar />
+      </div>
+      <SiteFooter>cannot wait to meet you again to add more things</SiteFooter>
     </MainContent>
   );
 }
