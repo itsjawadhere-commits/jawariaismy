@@ -2032,3 +2032,197 @@ h1.name {
 .anniv-hero-section .greeting-text {
   margin-bottom: 0.5rem;
 }
+
+/* ===================== CHRISTMAS (December only) ===================== */
+/* Active while <html data-season="christmas">, set in app/lib/christmas.ts. */
+.xmas-decor {
+  display: none;
+}
+
+html[data-season='christmas'] {
+  --bg-color: #05110d;
+  --text-color: #f7f2e8;
+  --accent-gold: #dcb774;
+  --berry: #a8242e;
+  --berry-bright: #d8434a;
+  --pine: #2f6b4d;
+}
+
+[data-season='christmas'] .xmas-decor {
+  display: block;
+}
+
+.xmas-lights {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  pointer-events: none;
+}
+.xmas-wire {
+  fill: none;
+  stroke: #2c4a3d;
+  stroke-width: 1.4;
+}
+.xmas-socket {
+  fill: #2c4a3d;
+}
+.xmas-bulb {
+  animation: xmasTwinkle 5.5s ease-in-out infinite;
+}
+@keyframes xmasTwinkle {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.xmas-scene {
+  position: fixed;
+  inset: auto 0 0;
+  height: clamp(150px, 27vh, 280px);
+  z-index: 1;
+  pointer-events: none;
+}
+.xmas-forest {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.xmas-far {
+  fill: #0a1f18;
+}
+.xmas-near {
+  fill: #0d2a20;
+}
+.xmas-snow {
+  fill: #1d3a30;
+}
+.xmas-tree {
+  position: absolute;
+  left: 9%;
+  bottom: 2%;
+  height: 105%;
+}
+.xmas-tree-body {
+  fill: #14402f;
+}
+
+/* keep the nav clear of the lights */
+[data-season='christmas'] .site-nav {
+  top: 3.6rem;
+}
+[data-season='christmas'] .site-nav-link:not(.active):not(:hover) {
+  opacity: 0.55;
+}
+
+[data-season='christmas'] #scroll-thread {
+  background: linear-gradient(to bottom, transparent, var(--berry-bright));
+}
+
+/* the line under each chapter title becomes a hanging bauble */
+[data-season='christmas'] .chapter-line {
+  position: relative;
+  background: var(--accent-gold);
+  transform-origin: top;
+  animation: xmasSwing 5s ease-in-out infinite;
+}
+[data-season='christmas'] .chapter-line::before,
+[data-season='christmas'] .chapter-line::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  opacity: 0;
+  transition: opacity 0.8s ease 1.4s;
+}
+[data-season='christmas'] .chapter-line::before {
+  width: 10px;
+  height: 7px;
+  margin-left: -5px;
+  border-radius: 2px 2px 0 0;
+  background: var(--accent-gold);
+}
+[data-season='christmas'] .chapter-line::after {
+  width: 40px;
+  height: 40px;
+  margin: 6px 0 0 -20px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #f3a5a0 0%, var(--berry-bright) 22%, var(--berry) 55%, #4d0d14 100%);
+}
+[data-season='christmas'] .chapter-visible .chapter-line::before,
+[data-season='christmas'] .chapter-visible .chapter-line::after {
+  opacity: 1;
+}
+@keyframes xmasSwing {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+/* letters: red envelopes, wax seals */
+[data-season='christmas'] .envelope-body,
+[data-season='christmas'] .lp-envelope-body {
+  background: #3d1016;
+  border-color: rgba(220, 183, 116, 0.45);
+}
+[data-season='christmas'] .envelope-flap,
+[data-season='christmas'] .lp-envelope-flap {
+  background: #541820;
+}
+[data-season='christmas'] .envelope-seal,
+[data-season='christmas'] .lp-envelope-seal {
+  width: 38px;
+  height: 38px;
+  font-size: 0.85rem;
+  background: var(--accent-gold);
+  color: #3d1016;
+}
+[data-season='christmas'] .lp-content {
+  background: rgba(5, 17, 13, 0.85);
+}
+
+/* promise jar: a red ribbon round the glass */
+[data-season='christmas'] .jar-body {
+  border-color: rgba(220, 183, 116, 0.6);
+  box-shadow: inset 0 9px 0 var(--berry);
+}
+[data-season='christmas'] .memjar-heart {
+  fill: var(--berry);
+}
+
+[data-season='christmas'] :is(#promise-btn, #open-envelope-btn, #play-pause-btn, .memjar-btn:not(:disabled), .generator-nav:not(:disabled)):hover {
+  background: var(--berry);
+  border-color: var(--berry);
+  color: var(--text-color);
+}
+
+/* the everyday near-black glow would read as a smudge on evergreen */
+[data-season='christmas'] .anniv-heading,
+[data-season='christmas'] .anniv-body p {
+  text-shadow: 0 0 14px rgba(5, 17, 13, 0.95);
+}
+[data-season='christmas'] .anniv-body {
+  background: radial-gradient(ellipse at center, rgba(5, 17, 13, 0.8) 0%, rgba(5, 17, 13, 0.55) 60%, rgba(5, 17, 13, 0) 100%);
+}
+
+@media (max-width: 700px) {
+  .xmas-scene {
+    height: 19vh;
+  }
+  .xmas-tree {
+    left: 4%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-bulb,
+  [data-season='christmas'] .chapter-line {
+    animation: none;
+  }
+}

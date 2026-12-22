@@ -8,6 +8,8 @@ import BackToTop from './components/BackToTop';
 import AmbientParticles from './components/AmbientParticles';
 import SiteFireworks from './components/SiteFireworks';
 import BackgroundMusic from './components/BackgroundMusic';
+import ChristmasDecor from './components/ChristmasDecor';
+import { SEASON_SCRIPT } from './lib/christmas';
 
 export const metadata: Metadata = {
   title: '31 March | Jawaria',
@@ -38,11 +40,16 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning // SEASON_SCRIPT sets data-season before hydration
       className={`${cormorantGaramond.variable} ${spaceMono.variable} ${notoNastaliqUrdu.variable}`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SEASON_SCRIPT }} />
+      </head>
       <body>
         <CustomCursor />
         <Nav />
+        <ChristmasDecor />
         <AmbientParticles />
         <SiteFireworks />
         <div className="grain" />

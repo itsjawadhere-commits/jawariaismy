@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { isAnniversaryDay } from '../lib/anniversary';
+import { isChristmasSeason } from '../lib/christmas';
 
 interface Spark {
   x: number;
@@ -36,6 +37,7 @@ export default function SiteFireworks() {
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) return; // no motion at all for people who ask for less of it
+    if (isChristmasSeason()) return; // December belongs to the snow
 
     const isMobile = window.matchMedia('(max-width: 700px)').matches;
     const MAX_SPARKS = isMobile ? 520 : 1200;

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { isChristmasSeason } from '../lib/christmas';
 
 interface Particle {
   x: number;
@@ -15,6 +16,8 @@ interface Particle {
 
 const DENSITY = 9000; // px^2 per particle — lower = more particles
 const MAX_PARTICLES = 90;
+const SNOW_DENSITY = 6500;
+const MAX_SNOW = 170;
 
 export default function AmbientParticles() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -31,11 +34,33 @@ export default function AmbientParticles() {
       '(prefers-reduced-motion: reduce)'
     ).matches;
 
+    const snowing = isChristmasSeason();
+
+    // Bigger flakes are nearer: they fall faster and show brighter.
+    const makeFlake = (): Particle => {
+      const depth = Math.random() ** 2;
+      return {
+        x: Math.random() * width,
+        y: Math.random() * height,
+        radius: 0.8 + depth * 2.4,
+        baseOpacity: 0.3 + depth * 0.45,
+        driftX: (Math.random() - 0.3) * 0.25,
+        driftY: 0.35 + depth * 0.9,
+        twinkleSpeed: Math.random() * 0.012 + 0.006, // sway speed
+        twinklePhase: Math.random() * Math.PI * 2,
+      };
+    };
+
     let width = window.innerWidth;
     let height = window.innerHeight;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     const makeParticles = () => {
+      if (snowing) {
+        const flakes = Math.min(MAX_SNOW, Math.floor((width * height) / SNOW_DENSITY));
+        particlesRef.current = Array.from({ length: flakes }, makeFlake);
+        return;
+      }
       const count = Math.min(
         MAX_PARTICLES,
         Math.floor((width * height) / DENSITY)
@@ -107,6 +132,15 @@ export default function AmbientParticles() {
         }
         if (p.x > width + 4) p.x = -4;
         if (p.x < -4) p.x = width + 4;
+
+        if (snowing) {
+          p.x += Math.sin(frame * p.twinkleSpeed + p.twinklePhase) * 0.3;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(247, 250, 252, ${p.baseOpacity})`;
+          ctx.fill();
+          return;
+        }
 
         const twinkle =
           (Math.sin(frame * p.twinkleSpeed + p.twinklePhase) + 1) / 2;
