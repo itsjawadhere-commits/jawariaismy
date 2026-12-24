@@ -359,6 +359,380 @@ button:disabled {
   color: var(--lamp);
 }
 
+/* ===================== THE GIFT UNDER THE TREE ===================== */
+/* Everything is placed from the middle of the tree: --x and --y are where a box
+   stands and --s how wide it is, all in hundredths of the screen height. */
+.gifts {
+  position: absolute;
+  z-index: 11;
+  right: calc(clamp(-10px, 5vw, 110px) + 31.9svh);
+  bottom: 0;
+}
+.gift {
+  --box: max(44px, calc(var(--s) * 1svh));
+  position: absolute;
+  left: calc(var(--x) * 1svh - var(--box) / 2);
+  bottom: calc(var(--y) * 1svh);
+  width: var(--box);
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 0.3s var(--ease);
+}
+.gift::before { /* its shadow on the snow */
+  content: '';
+  position: absolute;
+  inset: auto -7% -5%;
+  height: 14%;
+  background: radial-gradient(closest-side, rgba(5, 11, 22, 0.6), transparent);
+}
+.gift-0 { --x: -33; --y: 2.6; --s: 25; z-index: 3; }
+.gift-1 { --x: -52.5; --y: 3.6; --s: 12; z-index: 2; }
+.gift-2 { --x: -8.3; --y: 1.2; --s: 15.5; z-index: 4; }
+.gift-3 { --x: 5; --y: 2.4; --s: 10.5; z-index: 3; }
+.gift-4 { --x: 18.5; --y: 1.4; --s: 14.5; z-index: 4; }
+.gift-5 { --x: 31; --y: 4; --s: 9.5; z-index: 2; }
+.gift-6 { --x: -16.6; --y: 7.4; --s: 10.5; z-index: 1; }
+
+/* Sizes inside a box are shares of its own width (cqw). */
+.gift-box {
+  container-type: inline-size;
+  position: relative;
+  text-align: left;
+}
+.paper-berry { --p1: #6d121d; --p2: #ab2737; --p3: #5a0e18; --mark: rgba(255, 217, 201, 0.16); }
+.paper-pine { --p1: #153a2d; --p2: #2c6b54; --p3: #0f2c22; --mark: rgba(224, 245, 226, 0.2); }
+.paper-blue { --p1: #223a60; --p2: #4a6da3; --p3: #1a2c4a; --mark: rgba(226, 238, 255, 0.24); }
+.paper-cream { --p1: #b9b3a6; --p2: #f3eee3; --p3: #a29c90; --mark: rgba(142, 28, 40, 0.42); }
+.gift-body,
+.gift-lid-turn {
+  --print: linear-gradient(transparent, transparent);
+  background: var(--shade), var(--print), linear-gradient(90deg, var(--p1), var(--p2) 40%, var(--p3));
+}
+.gift-body {
+  --shade: linear-gradient(rgba(12, 6, 8, 0.6), transparent 16cqw, transparent 70%, rgba(12, 6, 8, 0.38));
+  position: relative;
+  width: 92%;
+  height: calc(var(--tall) * 1cqw);
+  margin: 38cqw auto 0;
+  border-radius: 0 0 1.5cqw 1.5cqw;
+}
+.pattern-stripes :is(.gift-body, .gift-lid-turn) {
+  --print: repeating-linear-gradient(90deg, transparent 0 5cqw, var(--mark) 5cqw 5.8cqw);
+}
+.pattern-dots :is(.gift-body, .gift-lid-turn) {
+  --print: radial-gradient(circle, var(--mark) 1.5cqw, transparent 1.7cqw) 0 0 / 9cqw 9cqw;
+}
+.gift-lid {
+  position: absolute;
+  inset: 24cqw 0 auto;
+  height: 16cqw;
+}
+.gift-lid-turn {
+  --shade: linear-gradient(rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.05) 30%, rgba(12, 6, 8, 0.24));
+  position: relative;
+  height: 100%;
+  border-radius: 1.5cqw;
+  transform-origin: 50% 100%;
+}
+.ribbon {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 13cqw;
+  translate: -50% 0;
+  background: linear-gradient(90deg, #c79a45, #ffe9b0 35%, #efc874 65%, #a97c2e);
+}
+.gift-body .ribbon::after { /* the lid's shadow falls on it too */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(12, 6, 8, 0.5), transparent 14cqw);
+}
+.ribbon.ribbon-opened {
+  background: linear-gradient(90deg, #c9788a, #ffe4ea 35%, #f5b4c1 65%, #b5647a);
+}
+.ribbon-opened {
+  opacity: 0;
+  transition: opacity 1.2s 0.35s ease;
+}
+.is-opened .ribbon-opened {
+  opacity: 1;
+}
+.gift-bow {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 12cqw);
+  width: 74cqw;
+  aspect-ratio: 140 / 66;
+  margin-left: -37cqw;
+  transform-origin: 50% 62%;
+}
+.gift-bow img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* now and then a lid gives a little, as if something wants out; not all at once */
+.gift .gift-box:not(.is-opened) .gift-lid-turn {
+  animation: lidNudge 9s 4s ease-in-out infinite;
+}
+@keyframes lidNudge {
+  0%, 8%, 100% { transform: none; }
+  2% { transform: translateY(-16%) rotate(-2.4deg); }
+  4% { transform: none; }
+  6% { transform: translateY(-11%) rotate(1.8deg); }
+}
+.gift-1 .gift-box:not(.is-opened) .gift-lid-turn { animation-delay: 7.2s; }
+.gift-2 .gift-box:not(.is-opened) .gift-lid-turn { animation-delay: 9.8s; }
+.gift-3 .gift-box:not(.is-opened) .gift-lid-turn { animation-delay: 5.4s; }
+.gift-4 .gift-box:not(.is-opened) .gift-lid-turn { animation-delay: 11.4s; }
+.gift-5 .gift-box:not(.is-opened) .gift-lid-turn { animation-delay: 8.6s; }
+.gift-6 .gift-box:not(.is-opened) .gift-lid-turn { animation-delay: 12.6s; }
+.gift-refuse {
+  animation: giftRefuse 0.45s ease-in-out;
+}
+@keyframes giftRefuse {
+  20%, 60% { transform: rotate(-3deg); }
+  40%, 80% { transform: rotate(3deg); }
+}
+.gift-wait {
+  position: absolute;
+  z-index: 12;
+  left: var(--gutter);
+  bottom: 3svh;
+  padding: 0.9rem 1.3rem;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  animation: waitIn 0.4s var(--ease);
+}
+.gift-wait p:first-child {
+  font-size: 1.5rem;
+  color: var(--berry);
+}
+@keyframes waitIn {
+  from { transform: translateY(14px); opacity: 0; }
+}
+.gift-open {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  border: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: radial-gradient(120% 80% at 50% 100%, #1d3354, var(--night) 75%);
+  color: var(--ink);
+  animation: fadeInGift 0.4s ease both;
+}
+@keyframes fadeInGift {
+  from { opacity: 0; }
+}
+.gift-stage {
+  position: fixed;
+  left: 50%;
+  bottom: 16dvh;
+  width: min(74vw, 46dvh, calc(4200dvh / (var(--tall) + 38))); /* tall boxes are drawn narrower */
+  translate: -50% 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: giftArrive 0.5s 0.12s var(--ease) both, giftLeave 0.7s 1.95s cubic-bezier(0.5, 0, 0.9, 0.5) forwards;
+}
+.gift-light {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--tall) / (var(--tall) + 38) * 100%);
+  width: 190%;
+  aspect-ratio: 1;
+  translate: -50% 50%;
+  background: radial-gradient(closest-side, rgba(255, 222, 160, 0.95), rgba(255, 196, 110, 0.35) 38%, transparent);
+  opacity: 0;
+  will-change: opacity;
+  animation: giftGlow 1s 1s ease-out forwards;
+}
+.gift-stage .gift-lid,
+.gift-stage .gift-lid-turn,
+.gift-stage .gift-bow {
+  will-change: transform, opacity;
+}
+.gift-stage .gift-bow {
+  animation: bowUntie 0.5s 0.55s cubic-bezier(0.4, 0, 0.7, 0.4) forwards;
+}
+/* up and away: two plain moves on two layers make one curved path */
+.gift-stage .gift-lid {
+  animation: lidUp 1s 0.95s cubic-bezier(0.25, 0.8, 0.4, 1) forwards;
+}
+.gift-stage .gift-lid-turn {
+  animation: lidAway 1s 0.95s cubic-bezier(0.5, 0, 0.6, 1) forwards;
+}
+@keyframes giftArrive {
+  from { transform: translateY(12dvh) scale(0.6); }
+}
+@keyframes giftLeave {
+  to { transform: translateY(40dvh); opacity: 0; }
+}
+@keyframes giftGlow {
+  to { opacity: 1; }
+}
+@keyframes bowUntie {
+  to { transform: scale(1.5, 0.05); opacity: 0; }
+}
+@keyframes lidUp {
+  to { transform: translateY(-350%); }
+}
+@keyframes lidAway {
+  45% { opacity: 1; }
+  to { transform: translateX(34%) rotate(38deg); opacity: 0; }
+}
+.gift-inside {
+  position: relative;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.8rem;
+  padding: clamp(28px, 6vw, 72px) 20px;
+}
+.gift-letter {
+  padding: clamp(30px, 6vw, 68px) clamp(24px, 6vw, 68px);
+  font-size: clamp(1.25rem, 1.9vw, 1.5rem);
+  line-height: 1.6;
+  white-space: pre-line;
+  will-change: transform;
+  animation: letterGrow 1.3s 1.4s cubic-bezier(0.6, 0, 0.15, 1) both;
+}
+/* It climbs out first and grows on the way: one move each, so it never pauses. */
+.gift-rise {
+  width: min(100%, 640px);
+  will-change: transform, opacity;
+  animation: letterRise 1.3s 1.4s cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+@keyframes letterRise {
+  from { transform: translateY(var(--from, 24dvh)); opacity: 0; }
+  12% { opacity: 1; }
+}
+@keyframes letterGrow {
+  from { transform: scale(0.26); }
+}
+.gift-letter p + p {
+  margin-top: 1.1em;
+}
+.gift-inside > .btn {
+  animation: fadeInGift 0.6s 3s ease both;
+}
+.gift-coupon {
+  padding-block: clamp(48px, 9vw, 96px);
+  text-align: center;
+}
+.gift-coupon h2 {
+  font-size: clamp(2.7rem, 8vw, 4.6rem);
+  color: var(--berry);
+}
+.gift-letter.gift-coupon p {
+  margin-top: 0.7em;
+}
+/* while the gift covers the page, nothing behind it is painted */
+[data-quiet] body > *,
+[data-quiet] #main-content {
+  visibility: hidden;
+}
+[data-quiet] .gift,
+[data-quiet] .gift-open {
+  visibility: visible;
+}
+[data-quiet] .gift .gift-lid-turn {
+  animation-play-state: paused;
+}
+.gift-voice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  white-space: normal;
+}
+.gift-letter p + .gift-voice {
+  margin-top: 1.8em;
+}
+.gift-voice p {
+  margin: 0;
+  font: 400 1rem var(--ui);
+  font-variant-numeric: tabular-nums;
+}
+.gift-play {
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--berry);
+  color: var(--paper);
+  transition: transform 0.16s var(--ease);
+}
+.gift-play:active {
+  transform: scale(0.95);
+}
+.gift-voice input {
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  background: linear-gradient(90deg, var(--berry) var(--done), #b9c1ca var(--done)) 0 50% / 100% 3px no-repeat;
+  cursor: pointer;
+}
+.gift-voice input::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--berry);
+}
+.gift-voice input::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--berry);
+}
+@media (hover: hover) {
+  .gift:hover {
+    transform: translateY(-4px);
+  }
+}
+@media (max-width: 900px) {
+  .gifts {
+    right: calc(15svh + max(-7vw, -34px));
+  }
+  .gift {
+    --box: max(40px, calc(var(--s) * 1svh));
+  }
+  .gift-wait {
+    bottom: 20svh; /* the boxes fill the snow here */
+  }
+  .gift-0 { --x: -15.4; --y: 1.4; --s: 14; }
+  .gift-1 { --x: -27.4; --y: 1.6; --s: 7; }
+  .gift-2 { --x: -4; --y: 0.8; --s: 8.4; }
+  .gift-3 { --x: 2.6; --y: 1.6; --s: 5.8; }
+  .gift-4 { --x: 7.9; --y: 0.8; --s: 5.6; z-index: 5; }
+  .gift-5 { --x: -23.6; --y: 4.8; --s: 5.6; z-index: 1; }
+  .gift-6 { --x: -5.8; --y: 4.4; --s: 6; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gift .gift-box:not(.is-opened) .gift-lid-turn,
+  .gift-refuse,
+  .gift-wait,
+  .gift-rise,
+  .gift-letter,
+  .gift-inside > .btn {
+    animation: none;
+  }
+  .gift-stage {
+    display: none;
+  }
+}
+
 /* ===================== PAPER ===================== */
 .paper {
   background: var(--paper);
@@ -376,21 +750,6 @@ button:disabled {
 }
 #birthday-gate .paper {
   box-shadow: 0 30px 60px -24px rgba(74, 22, 40, 0.55);
-}
-.song {
-  position: relative;
-  z-index: 10;
-  max-width: 860px;
-  margin: 0 auto;
-  padding: clamp(48px, 7vw, 96px) 20px 0;
-}
-.song iframe {
-  display: block;
-  width: 100%;
-  height: 152px;
-  border: 0;
-  border-radius: 12px; /* the player's own corner, so no white shows behind it */
-  color-scheme: normal;
 }
 .letter {
   max-width: 860px;
@@ -1179,7 +1538,7 @@ button:disabled {
     background-position-x: 62%;
   }
   [data-season='christmas'] .tree {
-    right: -7vw;
+    right: max(-7vw, -34px);
     bottom: 0;
     height: 41svh;
   }

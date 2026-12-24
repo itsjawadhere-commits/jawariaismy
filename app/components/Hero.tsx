@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { isAnniversaryDay } from '../lib/anniversary';
+import Gift from './Gift';
 import NightScene from './NightScene';
 
 const SCRAMBLE_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*';
@@ -147,6 +148,7 @@ export default function Hero() {
         fetchPriority="high"
       />
       <NightScene />
+      <Gift />
       <div className="hero-text">
         <p className="hero-greeting">
           {anniv ? 'today the whole sky is celebrating,' : greeting}

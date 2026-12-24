@@ -104,7 +104,7 @@ export default function AudioPlayer() {
         </div>
         <p id="audio-time">{timeStr}</p>
         {/* Place your audio file at public/Audio Note.mp4 */}
-        <audio id="voice-note" ref={audioRef} src="/Audio%20Note.mp4" />
+        <audio data-voice-note ref={audioRef} src="/Audio%20Note.mp4" />
       </div>
     </section>
   );

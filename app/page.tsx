@@ -2,7 +2,6 @@ import MainContent from './components/MainContent';
 import Chapter from './components/Chapter';
 import SiteFooter from './components/SiteFooter';
 import Hero from './components/Hero';
-import ChristmasSong from './components/ChristmasSong';
 import AnniversaryLetter from './components/AnniversaryLetter';
 import DaysSince from './components/DaysSince';
 import Timeline from './components/Timeline';
@@ -25,9 +24,6 @@ export default function Home() {
     <MainContent>
       {/* HERO — stands alone, before the chapters begin */}
       <Hero />
-
-      {/* Last Christmas, December only */}
-      <ChristmasSong />
 
       {/* ANNIVERSARY LETTER — right under the hero, from Oct 6 (PKT) onward */}
       <AnniversaryLetter />

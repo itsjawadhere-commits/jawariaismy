@@ -2,12 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+// Place your track here. Until then there is no music and no mute button.
+const TRACK = '/music/background-music.mp3';
+
 const MUSIC_VOLUME = 0.5; // normal background level
 const DUCK_VOLUME = 0.15; // lowered while the home page voice note plays
 const FADE_MS = 500;
 
-// The voice-note <audio> on the home page (see AudioPlayer.tsx) has this id.
-const VOICE_NOTE_ID = 'voice-note';
 
 export default function BackgroundMusic() {
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -44,38 +45,37 @@ export default function BackgroundMusic() {
     fadeFrameRef.current = requestAnimationFrame(step);
   };
 
-  // Start playback on the very first user interaction, per browser autoplay
-  // policy — no attempt to autoplay before that.
+  // Start playback on the first tap, click or key press. Browsers don't count
+  // scrolling or the start of a touch, so keep listening until it really plays.
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
 
+    audio.src = TRACK;
     audio.volume = MUSIC_VOLUME;
     audio.loop = true;
+
+    const events: (keyof WindowEventMap)[] = ['click', 'touchend', 'keydown'];
+    const stopListening = () =>
+      events.forEach((evt) => window.removeEventListener(evt, tryStart));
 
     const tryStart = () => {
       if (startedRef.current) return;
       startedRef.current = true;
-      audio.play().catch(() => {
-        // If it still fails (rare), allow another interaction to retry.
-        startedRef.current = false;
-      });
-      setHasStarted(true);
+      if (duckedRef.current) audio.volume = DUCK_VOLUME;
+      audio.play().then(
+        () => {
+          setHasStarted(true);
+          stopListening();
+        },
+        () => {
+          startedRef.current = false; // not allowed yet, or no track to play
+        }
+      );
     };
 
-    const events: (keyof WindowEventMap)[] = [
-      'pointerdown',
-      'keydown',
-      'touchstart',
-      'wheel',
-    ];
-    events.forEach((evt) =>
-      window.addEventListener(evt, tryStart, { once: true, passive: true })
-    );
-
-    return () => {
-      events.forEach((evt) => window.removeEventListener(evt, tryStart));
-    };
+    events.forEach((evt) => window.addEventListener(evt, tryStart, { passive: true }));
+    return stopListening;
   }, []);
 
   // Duck the music whenever the home page voice note is playing, and restore
@@ -84,7 +84,7 @@ export default function BackgroundMusic() {
   // (it only exists on the home page, not on every route).
   useEffect(() => {
     const isVoiceNote = (target: EventTarget | null) =>
-      target instanceof HTMLElement && target.id === VOICE_NOTE_ID;
+      target instanceof HTMLElement && target.matches('[data-voice-note]');
 
     const duck = (e: Event) => {
       if (!isVoiceNote(e.target)) return;
@@ -141,8 +141,7 @@ export default function BackgroundMusic() {
 
   return (
     <>
-      {/* Place your track at public/music/background-music.mp3 */}
-      <audio ref={audioRef} src="/music/background-music.mp3" preload="auto" />
+      <audio ref={audioRef} preload="metadata" />
       <button
         type="button"
         className={`music-toggle${hasStarted ? ' visible' : ''}${isMuted ? ' is-muted' : ''}`}
