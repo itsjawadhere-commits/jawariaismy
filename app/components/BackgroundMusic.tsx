@@ -1,20 +1,14 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { isChristmasSeason } from '../lib/christmas';
 
-// December: "Silent Night" (F. X. Gruber, 1818, public domain) as a music box,
-// made for this site. The rest of the year: place your own track at
-// public/music/background-music.mp3.
-const CHRISTMAS_TRACK = '/music/silent-night.mp3';
-const EVERYDAY_TRACK = '/music/background-music.mp3';
+// Place your track here. Until then there is no music and no mute button.
+const TRACK = '/music/background-music.mp3';
 
 const MUSIC_VOLUME = 0.5; // normal background level
 const DUCK_VOLUME = 0.15; // lowered while the home page voice note plays
 const FADE_MS = 500;
 
-// The voice-note <audio> on the home page (see AudioPlayer.tsx) has this id.
-const VOICE_NOTE_ID = 'voice-note';
 
 export default function BackgroundMusic() {
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -57,7 +51,7 @@ export default function BackgroundMusic() {
     const audio = audioRef.current;
     if (!audio) return;
 
-    audio.src = isChristmasSeason() ? CHRISTMAS_TRACK : EVERYDAY_TRACK;
+    audio.src = TRACK;
     audio.volume = MUSIC_VOLUME;
     audio.loop = true;
 
@@ -90,7 +84,7 @@ export default function BackgroundMusic() {
   // (it only exists on the home page, not on every route).
   useEffect(() => {
     const isVoiceNote = (target: EventTarget | null) =>
-      target instanceof HTMLElement && target.id === VOICE_NOTE_ID;
+      target instanceof HTMLElement && target.matches('[data-voice-note]');
 
     const duck = (e: Event) => {
       if (!isVoiceNote(e.target)) return;

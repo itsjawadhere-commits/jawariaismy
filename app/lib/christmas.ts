@@ -8,7 +8,7 @@
 export const SEASON_SCRIPT = `(function(){try{
 var pkt=new Date(Date.now()+5*3600*1000);
 var preview=new URLSearchParams(location.search).get('preview');
-if(preview==='christmas'||(!preview&&pkt.getUTCMonth()===11))document.documentElement.dataset.season='christmas';
+if(preview==='christmas'||preview==='gift'||(!preview&&pkt.getUTCMonth()===11))document.documentElement.dataset.season='christmas';
 }catch(e){}})();`;
 
 export function isChristmasSeason(): boolean {
