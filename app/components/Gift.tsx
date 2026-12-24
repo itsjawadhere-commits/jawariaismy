@@ -2,8 +2,16 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { isChristmasSeason } from '../lib/christmas';
-import { GIFT_COUPONS, GIFT_LETTER, GIFT_OPENS_AT, GIFT_VOICE_NOTE } from '../lib/data/gift';
+import {
+  GIFT_COUPONS,
+  GIFT_FINALE,
+  GIFT_LETTER,
+  GIFT_OPENS_AT,
+  GIFT_TULIPS,
+  GIFT_VOICE_NOTE,
+} from '../lib/data/gift';
 import GiftBox, { type GiftLook } from './GiftBox';
+import Tulips from './Tulips';
 
 const STAND_IN = ['This is where your letter goes.', 'The voice note plays underneath it.'];
 
@@ -122,16 +130,20 @@ const LOOKS: GiftLook[] = [
   { paper: 'berry', pattern: 'dots', tall: 92 },
   { paper: 'blue', pattern: 'dots', tall: 108 },
 ];
+const TULIPS_LOOK: GiftLook = { paper: 'cream', pattern: 'dots', tall: 100 };
 
-/** The presents under the tree in December. Opening one fills the screen. */
-export default function Gift() {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const [letter, setLetter] = useState<string[] | null>(null);
-  const [openId, setOpenId] = useState<string | null>(null);
+const GIFTS = [
+  { id: MAIN, look: MAIN_LOOK, name: 'the big gift' },
+  ...[
+    ...GIFT_COUPONS.slice(0, LOOKS.length).map((c, i) => ({ id: c.title, look: LOOKS[i] })),
+    { id: GIFT_TULIPS.title, look: TULIPS_LOOK },
+  ].map((gift, i) => ({ ...gift, name: `small gift ${i + 1}` })),
+];
+
+/** What the presents and the line beside them both need to know. */
+export function useGifts() {
+  const [letter, setLetter] = useState<string[] | null>(null); // null: no presents
   const [opened, setOpened] = useState<string[]>([]);
-  // The locked box she tapped; `n` restarts its wiggle and the message.
-  const [refused, setRefused] = useState<{ id: string; n: number } | null>(null);
-  const clearRefused = useCallback(() => setRefused(null), []);
 
   useEffect(() => {
     if (!isChristmasSeason()) return;
@@ -144,6 +156,53 @@ export default function Gift() {
       // nothing saved, or storage unavailable: every ribbon starts gold
     }
   }, []);
+
+  const left = GIFTS.filter((g) => !opened.includes(g.id)).length;
+  return { letter, opened, setOpened, left };
+}
+type Gifts = ReturnType<typeof useGifts>;
+
+/** The line in the hero: how long until midnight, then how many are left. */
+export function GiftLine({ left }: Pick<Gifts, 'left'>) {
+  const [wait, setWait] = useState<string | null>(null);
+
+  useEffect(() => {
+    const tick = () => setWait(isLocked() ? timeLeft() : null);
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  if (wait) {
+    return (
+      <p className="hero-gift">
+        something under the tree opens in <span>{wait}.</span>
+      </p>
+    );
+  }
+  if (left === 0) {
+    return (
+      <p className="hero-gift hero-finale" role="status">
+        {GIFT_FINALE}
+      </p>
+    );
+  }
+  return (
+    <p className="hero-gift">
+      {left === GIFTS.length
+        ? 'everything under the tree is yours now.'
+        : `${left} more under the tree.`}
+    </p>
+  );
+}
+
+/** The presents under the tree in December. Opening one fills the screen. */
+export default function Gift({ letter, opened, setOpened }: Gifts) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  // The locked box she tapped; `n` restarts its wiggle and the message.
+  const [refused, setRefused] = useState<{ id: string; n: number } | null>(null);
+  const clearRefused = useCallback(() => setRefused(null), []);
 
   // Before the first paint, so the paper starts exactly at the mouth of the box
   // whatever its length and the size of the screen.
@@ -177,15 +236,7 @@ export default function Gift() {
 
   if (!letter) return null;
 
-  const gifts = [
-    { id: MAIN, look: MAIN_LOOK, name: 'the big gift' },
-    ...GIFT_COUPONS.slice(0, LOOKS.length).map((coupon, i) => ({
-      id: coupon.title,
-      look: LOOKS[i],
-      name: `small gift ${i + 1}`,
-    })),
-  ];
-  const current = gifts.find((g) => g.id === openId);
+  const current = GIFTS.find((g) => g.id === openId);
   const coupon = GIFT_COUPONS.find((c) => c.title === openId);
 
   const open = (id: string) => {
@@ -211,7 +262,7 @@ export default function Gift() {
   return (
     <>
       <div className="gifts">
-        {gifts.map(({ id, look, name }, i) => {
+        {GIFTS.map(({ id, look, name }, i) => {
           const isOpened = opened.includes(id);
           return (
             <button
@@ -250,7 +301,13 @@ export default function Gift() {
           </div>
           <div className="gift-inside">
             <div className="gift-rise">
-              {coupon ? (
+              {openId === GIFT_TULIPS.title ? (
+                <div className="paper gift-letter gift-coupon gift-tulips">
+                  <Tulips />
+                  <h2>{GIFT_TULIPS.title}</h2>
+                  <p>{GIFT_TULIPS.note}</p>
+                </div>
+              ) : coupon ? (
                 <div className="paper gift-letter gift-coupon">
                   <h2>{coupon.title}</h2>
                   <p>{coupon.note}</p>

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { isAnniversaryDay } from '../lib/anniversary';
-import Gift from './Gift';
+import Gift, { GiftLine, useGifts } from './Gift';
 import NightScene from './NightScene';
 
 const SCRAMBLE_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*';
@@ -71,6 +71,7 @@ export default function Hero() {
   const [subtext, setSubtext] = useState('Until the 31st returns.');
   const [whisper, setWhisper] = useState<string | null>(null);
   const [anniv, setAnniv] = useState(false);
+  const gifts = useGifts();
   const scrambleRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
@@ -138,7 +139,7 @@ export default function Hero() {
   };
 
   return (
-    <section className="hero">
+    <section className={`hero${gifts.letter && gifts.left === 0 ? ' all-opened' : ''}`}>
       <img
         className="hero-moon"
         src="/night/moon.webp"
@@ -148,7 +149,7 @@ export default function Hero() {
         fetchPriority="high"
       />
       <NightScene />
-      <Gift />
+      <Gift {...gifts} />
       <div className="hero-text">
         <p className="hero-greeting">
           {anniv ? 'today the whole sky is celebrating,' : greeting}
@@ -159,7 +160,9 @@ export default function Hero() {
         <p className="hero-count">
           <span id="countdown">{countdown}</span> <span>{subtext}</span>
         </p>
-        {anniv ? (
+        {gifts.letter ? (
+          <GiftLine left={gifts.left} />
+        ) : anniv ? (
           <p className="hero-whisper">and somehow, i still want every tomorrow with you.</p>
         ) : (
           whisper && <p className="hero-whisper">{whisper}</p>
