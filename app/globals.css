@@ -372,24 +372,36 @@ button:disabled {
   transition: transform 0.3s var(--ease);
 }
 .gift-box {
-  display: block;
+  position: relative;
+  aspect-ratio: 240 / 230;
+}
+.gift-box img {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  overflow: visible;
+  height: 100%;
+}
+/* where the lid meets the box, and the knot, as a share of the whole picture */
+.gift-lid-turn {
+  transform-origin: 50% 47%;
+}
+.gift-box .gift-bow {
+  transform-origin: 50% 33%;
 }
 .gift-lid,
-.gift-bow {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
+.gift-lid-turn {
+  position: absolute;
+  inset: 0;
 }
 /* every few seconds the lid gives a little, as if something wants out */
-.gift .gift-lid {
+.gift .gift-lid-turn {
   animation: lidNudge 5.5s 4s ease-in-out infinite;
 }
 @keyframes lidNudge {
   0%, 12%, 100% { transform: none; }
-  3% { transform: translateY(-5px) rotate(-2.4deg); }
+  3% { transform: translateY(-3%) rotate(-2.4deg); }
   6% { transform: none; }
-  9% { transform: translateY(-3px) rotate(1.8deg); }
+  9% { transform: translateY(-2%) rotate(1.8deg); }
 }
 .gift-open {
   position: fixed;
@@ -415,7 +427,8 @@ button:disabled {
   width: min(74vw, 46dvh);
   translate: -50% 0;
   pointer-events: none;
-  animation: giftArrive 0.7s var(--ease) both, giftLeave 0.8s 2.75s ease-in forwards;
+  will-change: transform, opacity;
+  animation: giftArrive 0.5s 0.12s var(--ease) both, giftLeave 0.7s 1.95s cubic-bezier(0.5, 0, 0.9, 0.5) forwards;
 }
 .gift-light {
   position: absolute;
@@ -426,34 +439,42 @@ button:disabled {
   translate: -50% 38%;
   background: radial-gradient(closest-side, rgba(255, 222, 160, 0.95), rgba(255, 196, 110, 0.35) 38%, transparent);
   opacity: 0;
-  animation: giftGlow 1.5s 1.45s ease-out forwards;
+  will-change: opacity;
+  animation: giftGlow 1s 1s ease-out forwards;
 }
-.gift-stage .gift-box {
-  position: relative;
+.gift-stage .gift-lid,
+.gift-stage .gift-lid-turn,
+.gift-stage .gift-bow {
+  will-change: transform, opacity;
 }
 .gift-stage .gift-bow {
-  animation: bowUntie 0.6s 0.8s ease-in forwards;
+  animation: bowUntie 0.5s 0.55s cubic-bezier(0.4, 0, 0.7, 0.4) forwards;
 }
+/* up and away: two plain moves on two layers make one curved path */
 .gift-stage .gift-lid {
-  animation: lidLift 1.1s 1.4s cubic-bezier(0.3, 0, 0.2, 1) forwards;
+  animation: lidUp 1s 0.95s cubic-bezier(0.25, 0.8, 0.4, 1) forwards;
+}
+.gift-stage .gift-lid-turn {
+  animation: lidAway 1s 0.95s cubic-bezier(0.5, 0, 0.6, 1) forwards;
 }
 @keyframes giftArrive {
-  from { transform: translateY(14dvh) scale(0.55); }
+  from { transform: translateY(12dvh) scale(0.6); }
 }
 @keyframes giftLeave {
-  to { transform: translateY(46dvh); opacity: 0; }
+  to { transform: translateY(40dvh); opacity: 0; }
 }
 @keyframes giftGlow {
   to { opacity: 1; }
 }
 @keyframes bowUntie {
-  35% { transform: scale(1.1, 0.9); opacity: 1; }
   to { transform: scale(1.5, 0.05); opacity: 0; }
 }
-@keyframes lidLift {
-  25% { transform: translateY(-6%) rotate(-3deg); opacity: 1; }
-  70% { opacity: 1; }
-  to { transform: translate(38%, -330%) rotate(34deg); opacity: 0; }
+@keyframes lidUp {
+  to { transform: translateY(-58%); }
+}
+@keyframes lidAway {
+  45% { opacity: 1; }
+  to { transform: translateX(34%) rotate(38deg); opacity: 0; }
 }
 .gift-inside {
   position: relative;
@@ -466,24 +487,135 @@ button:disabled {
   padding: clamp(28px, 6vw, 72px) 20px;
 }
 .gift-letter {
-  width: min(100%, 640px);
   padding: clamp(30px, 6vw, 68px) clamp(24px, 6vw, 68px);
   font-size: clamp(1.25rem, 1.9vw, 1.5rem);
   line-height: 1.6;
   white-space: pre-line;
-  animation: letterRise 1.25s 2.15s cubic-bezier(0.3, 0, 0.15, 1) both;
+  will-change: transform;
+  animation: letterGrow 1.3s 1.4s cubic-bezier(0.6, 0, 0.15, 1) both;
 }
-/* starts folded small, down in the open box */
+/* It climbs out first and grows on the way: one move each, so it never pauses. */
+.gift-rise {
+  width: min(100%, 640px);
+  will-change: transform, opacity;
+  animation: letterRise 1.3s 1.4s cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
 @keyframes letterRise {
-  from { transform: translateY(26dvh) scale(0.3, 0.1); opacity: 0; }
-  18% { opacity: 1; }
-  50% { transform: translateY(-6dvh) scale(0.42, 0.4); }
+  from { transform: translateY(var(--from, 24dvh)); opacity: 0; }
+  12% { opacity: 1; }
+}
+@keyframes letterGrow {
+  from { transform: scale(0.26); }
 }
 .gift-letter p + p {
   margin-top: 1.1em;
 }
 .gift-inside > .btn {
-  animation: fadeInGift 0.6s 3.5s ease both;
+  animation: fadeInGift 0.6s 3s ease both;
+}
+.gift-coupons {
+  width: min(100%, 640px);
+  margin-top: 1.4rem;
+  animation: couponsIn 0.8s 2.6s var(--ease) both;
+}
+@keyframes couponsIn {
+  from { transform: translateY(26px); opacity: 0; }
+}
+.gift-coupons ul {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 1.1rem;
+}
+.coupon {
+  display: block;
+  width: 100%;
+  height: 168px;
+  border: 0;
+  background: none;
+  perspective: 900px;
+  cursor: pointer;
+}
+.coupon.is-open {
+  cursor: default;
+}
+.coupon-turn {
+  position: relative;
+  display: block;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.75s cubic-bezier(0.3, 0.1, 0.15, 1);
+}
+.coupon.is-open .coupon-turn {
+  transform: rotateY(180deg);
+}
+.coupon:active:not(.is-open) .coupon-turn {
+  transform: scale(0.97);
+}
+.coupon-wrap,
+.coupon-card {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  backface-visibility: hidden;
+}
+/* wrapping paper, with the same satin ribbon as the big box */
+.coupon-wrap {
+  --wrap: #98202e;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 8px), #cdb48c 0, #fff3da 50%, #c3a677 calc(50% + 8px), transparent 0),
+    linear-gradient(transparent calc(50% - 8px), #cdb48c 0, #fff3da 50%, #c3a677 calc(50% + 8px), transparent 0),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.25)),
+    var(--wrap);
+}
+.gift-coupons li:nth-child(3n + 2) .coupon-wrap {
+  --wrap: #1f4d3c;
+}
+.gift-coupons li:nth-child(3n) .coupon-wrap {
+  --wrap: #34527f;
+}
+.coupon-wrap img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 118px;
+  max-width: none;
+  translate: -50% -30%;
+}
+.coupon-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 14px;
+  background: var(--paper);
+  color: var(--paper-ink);
+  font-family: var(--text);
+  transform: rotateY(180deg);
+}
+.coupon-card b {
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.012em;
+  color: var(--berry);
+}
+.coupon-card span {
+  font-size: 1.0625rem;
+  line-height: 1.3;
+}
+/* while the gift covers the page, nothing behind it is painted */
+[data-quiet] body > *,
+[data-quiet] #main-content {
+  visibility: hidden;
+}
+[data-quiet] .gift,
+[data-quiet] .gift-open {
+  visibility: visible;
+}
+[data-quiet] .gift .gift-lid-turn {
+  animation-play-state: paused;
 }
 .gift-voice {
   display: grid;
@@ -547,11 +679,21 @@ button:disabled {
     width: max(96px, 13svh);
   }
 }
+@media (max-width: 560px) {
+  .gift-coupons ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .gift .gift-lid,
+  .gift .gift-lid-turn,
+  .gift-rise,
   .gift-letter,
+  .gift-coupons,
   .gift-inside > .btn {
     animation: none;
+  }
+  .coupon-turn {
+    transition: none;
   }
   .gift-stage {
     display: none;

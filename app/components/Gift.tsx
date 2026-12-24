@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { isChristmasSeason } from '../lib/christmas';
-import { GIFT_LETTER, GIFT_VOICE_NOTE } from '../lib/data/gift';
+import { GIFT_COUPONS, GIFT_LETTER, GIFT_VOICE_NOTE } from '../lib/data/gift';
 import GiftBox from './GiftBox';
+import GiftCoupons from './GiftCoupons';
 
 const STAND_IN = ['This is where your letter goes.', 'The voice note plays underneath it.'];
 
@@ -85,13 +86,29 @@ export default function Gift() {
     else if (new URLSearchParams(location.search).get('preview') === 'gift') setLetter(STAND_IN);
   }, []);
 
-  useEffect(() => {
-    if (!open) return;
-    dialogRef.current?.showModal();
+  // Before the first paint, so the letter starts exactly at the mouth of the box
+  // whatever its length and the size of the screen.
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!open || !dialog) return;
+    dialog.showModal();
+    const stage = dialog.querySelector<HTMLElement>('.gift-stage');
+    const rise = dialog.querySelector<HTMLElement>('.gift-rise');
+    if (stage && rise) {
+      const mouth = stage.offsetTop + stage.offsetHeight * 0.45;
+      const middle = rise.offsetTop + rise.offsetHeight / 2;
+      rise.style.setProperty('--from', `${mouth - middle}px`);
+    }
     const root = document.documentElement;
     root.style.overflow = 'hidden'; // the page behind stays where it is
+    // The snow stops at once; the rest is hidden as soon as it is covered.
+    window.dispatchEvent(new CustomEvent('site:quiet', { detail: true }));
+    const covered = setTimeout(() => (root.dataset.quiet = ''), 320);
     return () => {
+      clearTimeout(covered);
+      delete root.dataset.quiet;
       root.style.overflow = '';
+      window.dispatchEvent(new CustomEvent('site:quiet', { detail: false }));
     };
   }, [open]);
 
@@ -101,7 +118,7 @@ export default function Gift() {
     <>
       <button type="button" className="gift" onClick={() => setOpen(true)}>
         <span className="sr-only">open your gift</span>
-        <GiftBox id="gift-small" />
+        <GiftBox />
       </button>
       {open && (
         <dialog
@@ -112,15 +129,18 @@ export default function Gift() {
         >
           <div className="gift-stage" aria-hidden="true">
             <div className="gift-light" />
-            <GiftBox id="gift-big" />
+            <GiftBox />
           </div>
           <div className="gift-inside">
-            <div className="paper gift-letter">
-              {letter.map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
-              {GIFT_VOICE_NOTE && <VoiceNote src={GIFT_VOICE_NOTE} />}
+            <div className="gift-rise">
+              <div className="paper gift-letter">
+                {letter.map((p, i) => (
+                  <p key={i}>{p}</p>
+                ))}
+                {GIFT_VOICE_NOTE && <VoiceNote src={GIFT_VOICE_NOTE} />}
+              </div>
             </div>
+            {GIFT_COUPONS.length > 0 && <GiftCoupons />}
             <button
               type="button"
               className="btn"

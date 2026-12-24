@@ -193,11 +193,16 @@ export default function AmbientParticles() {
       else startLoop();
     };
     document.addEventListener('visibilitychange', handleVisibility);
+    // The open gift covers the page (see Gift.tsx).
+    const handleQuiet = (e: Event) =>
+      (e as CustomEvent<boolean>).detail ? stopLoop() : startLoop();
+    window.addEventListener('site:quiet', handleQuiet);
 
     return () => {
       clearTimeout(resizeTimer);
       window.removeEventListener('resize', onResize);
       document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('site:quiet', handleQuiet);
       stopLoop();
     };
   }, []);
