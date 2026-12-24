@@ -514,6 +514,7 @@ button:disabled {
   from { transform: translateY(14px); opacity: 0; }
 }
 .gift-open {
+  outline: none;
   position: fixed;
   inset: 0;
   width: 100%;

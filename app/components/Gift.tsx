@@ -151,6 +151,9 @@ export default function Gift() {
     const dialog = dialogRef.current;
     if (!openId || !dialog) return;
     dialog.showModal();
+    // The browser focuses the close button, which scrolls a long letter to its end.
+    dialog.focus({ preventScroll: true });
+    dialog.scrollTop = 0;
     const stage = dialog.querySelector<HTMLElement>('.gift-stage');
     const body = dialog.querySelector<HTMLElement>('.gift-body');
     const rise = dialog.querySelector<HTMLElement>('.gift-rise');
@@ -233,6 +236,7 @@ export default function Gift() {
         <dialog
           ref={dialogRef}
           className="gift-open"
+          tabIndex={-1}
           aria-label={current.name}
           onClose={handleClose}
         >
