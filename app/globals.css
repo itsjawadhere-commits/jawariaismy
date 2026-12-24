@@ -393,6 +393,7 @@ button:disabled {
 .gift-4 { --x: 18.5; --y: 1.4; --s: 14.5; z-index: 4; }
 .gift-5 { --x: 31; --y: 4; --s: 9.5; z-index: 2; }
 .gift-6 { --x: -16.6; --y: 7.4; --s: 10.5; z-index: 1; }
+.gift-7 { --x: 11.4; --y: 9; --s: 9.6; z-index: 1; }
 
 /* Sizes inside a box are shares of its own width (cqw). */
 .gift-box {
@@ -635,6 +636,127 @@ button:disabled {
 .gift-letter.gift-coupon p {
   margin-top: 0.7em;
 }
+.gift-letter.gift-tulips {
+  padding-block: clamp(26px, 5vw, 48px);
+}
+.gift-tulips h2 {
+  margin-top: 0.35em;
+}
+.tulips {
+  position: relative;
+  height: min(44svh, 380px);
+}
+/* The stems cross where the bow is, so each one leans around that point. */
+.tulip {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  aspect-ratio: 2 / 5;
+  translate: -50% 0;
+  transform: rotate(var(--lean));
+  transform-origin: 50% 84%;
+}
+.tulip img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tulip-grow {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
+  animation: tulipGrow 1.1s calc(2.3s + var(--d)) cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+.tulip-head {
+  position: absolute;
+  inset: 0 0 60%;
+}
+.tulip-head .petal {
+  --out: -9deg;
+  transform: rotate(var(--out));
+  transform-origin: 50% 91%;
+  will-change: transform;
+  animation: tulipOpen 1.5s calc(2.9s + var(--d)) cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+.tulip-head .petal-right {
+  scale: -1 1;
+}
+.tulips-bow {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  height: 20%;
+  translate: -50% 0;
+  animation: waitIn 0.5s 3.1s var(--ease) both;
+}
+@keyframes tulipGrow {
+  from { transform: translateY(30%) scale(0.35); opacity: 0; }
+  30% { opacity: 1; }
+}
+@keyframes tulipOpen {
+  from { transform: rotate(9deg); }
+}
+
+/* The line under the countdown, and what happens after the last box. */
+.hero-gift {
+  max-width: 30ch;
+  margin-top: 0.7rem;
+  font-size: 1.15rem;
+  color: var(--lamp);
+  font-variant-numeric: tabular-nums;
+}
+.hero-gift span {
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .hero-gift {
+    max-width: 54vw; /* stays clear of the tree */
+  }
+}
+@media (min-width: 901px) and (max-width: 1199px) {
+  .hero-finale {
+    max-width: 21ch; /* stops short of the big box */
+  }
+}
+@media (min-width: 1200px) {
+  .hero:has(.hero-gift) { /* room for the extra line without lifting the name into the moon */
+    padding-bottom: clamp(70px, 11svh, 120px);
+  }
+}
+.hero-finale {
+  font-size: clamp(1.3rem, 2.1vw, 1.75rem);
+  line-height: 1.35;
+  animation: waitIn 1.4s 1.5s ease both;
+}
+.all-opened .tree::before, /* the tree lights up the night around it */
+.all-opened .tree::after { /* and its star flares */
+  content: '';
+  position: absolute;
+  animation: treeWakes 1.8s 0.5s ease both;
+}
+.all-opened .tree::before {
+  inset: -4% -32%;
+  background: radial-gradient(closest-side, rgba(255, 200, 122, 0.42), rgba(255, 190, 110, 0.14) 60%, transparent);
+}
+.all-opened .tree::after {
+  left: 50%;
+  top: 9.1%;
+  width: 72%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background:
+    radial-gradient(50% 1.1% at 50% 50%, #fff6df, transparent),
+    radial-gradient(1.1% 50% at 50% 50%, #fff6df, transparent),
+    radial-gradient(closest-side, rgba(255, 236, 196, 0.95), rgba(255, 207, 138, 0.36) 22%, transparent 70%);
+}
+.all-opened .tree-lights {
+  filter: brightness(1.35);
+}
+@keyframes treeWakes {
+  from { opacity: 0; transform: scale(0.6); }
+}
 /* while the gift covers the page, nothing behind it is painted */
 [data-quiet] body > *,
 [data-quiet] #main-content {
@@ -719,11 +841,18 @@ button:disabled {
   .gift-4 { --x: 7.9; --y: 0.8; --s: 5.6; z-index: 5; }
   .gift-5 { --x: -23.6; --y: 4.8; --s: 5.6; z-index: 1; }
   .gift-6 { --x: -5.8; --y: 4.4; --s: 6; }
+  .gift-7 { --x: 5.2; --y: 5.2; --s: 5.6; }
 }
 @media (prefers-reduced-motion: reduce) {
   .gift .gift-box:not(.is-opened) .gift-lid-turn,
   .gift-refuse,
   .gift-wait,
+  .tulip-grow,
+  .tulip-head .petal,
+  .tulips-bow,
+  .hero-finale,
+  .all-opened .tree::before,
+  .all-opened .tree::after,
   .gift-rise,
   .gift-letter,
   .gift-inside > .btn {
@@ -1509,6 +1638,10 @@ button:disabled {
     background-image: linear-gradient(var(--night), #13253f 74%, #1b3150);
     align-items: flex-start;
     padding-top: max(41svh, 330px);
+  }
+  .hero:has(.hero-gift) { /* the extra line still fits above the boxes on a short phone */
+    padding-top: clamp(225px, 100svh - 430px, max(41svh, 330px));
+    padding-bottom: 16svh;
   }
   .hero-moon,
   [data-season='christmas'] .hero-moon {

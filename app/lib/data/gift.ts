@@ -27,3 +27,10 @@ export const GIFT_COUPONS: { title: string; note: string }[] = [
   { title: 'one argument', note: 'you win, no questions asked' },
   { title: 'one wish', note: 'ask me for anything' },
 ];
+
+// The box of tulips.
+export const GIFT_TULIPS = { title: 'your tulips', note: 'rare, like you. and these ones never fade.' };
+
+// Appears beside the tree once every box has been opened.
+export const GIFT_FINALE =
+  'that’s everything under the tree. the only thing missing is you next to me.';
