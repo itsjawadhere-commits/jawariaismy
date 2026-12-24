@@ -1,10 +1,11 @@
-// The Christmas gift under the tree. The box only appears once there is a
-// letter or a voice note here; ?preview=gift shows it with stand-in text.
+// The presents under the tree. The big box holds the letter and voice note.
+// None of them appear until one of those is here; ?preview=gift shows them all
+// with a stand-in letter.
 export const GIFT_LETTER: string[] = [];
 export const GIFT_VOICE_NOTE: string | null = null; // e.g. '/gift/voice-note.mp3'
 
-// Shown under the letter as small wrapped cards. Add, remove or reword freely;
-// keep each title different, since that is how an opened card is remembered.
+// One smaller box each, up to six. Reword freely; keep each title different,
+// since that is how the site remembers which boxes have been opened.
 export const GIFT_COUPONS: { title: string; note: string }[] = [
   { title: 'one long call', note: 'whenever you want' },
   { title: 'one dinner', note: 'on me' },

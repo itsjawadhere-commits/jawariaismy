@@ -360,49 +360,135 @@ button:disabled {
 }
 
 /* ===================== THE GIFT UNDER THE TREE ===================== */
-.gift {
+/* Everything is placed from the middle of the tree: --x and --y are where a box
+   stands and --s how wide it is, all in hundredths of the screen height. */
+.gifts {
   position: absolute;
   z-index: 11;
-  right: calc(clamp(-10px, 5vw, 110px) + 47svh);
-  bottom: 2.5svh;
-  width: clamp(104px, 21svh, 190px);
+  right: calc(clamp(-10px, 5vw, 110px) + 31.9svh);
+  bottom: 0;
+}
+.gift {
+  --box: max(44px, calc(var(--s) * 1svh));
+  position: absolute;
+  left: calc(var(--x) * 1svh - var(--box) / 2);
+  bottom: calc(var(--y) * 1svh);
+  width: var(--box);
   border: 0;
   background: none;
   cursor: pointer;
   transition: transform 0.3s var(--ease);
 }
-.gift-box {
-  position: relative;
-  aspect-ratio: 240 / 230;
+.gift::before { /* its shadow on the snow */
+  content: '';
+  position: absolute;
+  inset: auto -7% -5%;
+  height: 14%;
+  background: radial-gradient(closest-side, rgba(5, 11, 22, 0.6), transparent);
 }
-.gift-box img {
+.gift-0 { --x: -33; --y: 2.6; --s: 25; z-index: 3; }
+.gift-1 { --x: -52.5; --y: 3.6; --s: 12; z-index: 2; }
+.gift-2 { --x: -8.3; --y: 1.2; --s: 15.5; z-index: 4; }
+.gift-3 { --x: 5; --y: 2.4; --s: 10.5; z-index: 3; }
+.gift-4 { --x: 18.5; --y: 1.4; --s: 14.5; z-index: 4; }
+.gift-5 { --x: 31; --y: 4; --s: 9.5; z-index: 2; }
+.gift-6 { --x: -16.6; --y: 7.4; --s: 10.5; z-index: 1; }
+
+/* Sizes inside a box are shares of its own width (cqw). */
+.gift-box {
+  container-type: inline-size;
+  position: relative;
+  text-align: left;
+}
+.paper-berry { --p1: #6d121d; --p2: #ab2737; --p3: #5a0e18; --mark: rgba(255, 217, 201, 0.16); }
+.paper-pine { --p1: #153a2d; --p2: #2c6b54; --p3: #0f2c22; --mark: rgba(224, 245, 226, 0.2); }
+.paper-blue { --p1: #223a60; --p2: #4a6da3; --p3: #1a2c4a; --mark: rgba(226, 238, 255, 0.24); }
+.paper-cream { --p1: #b9b3a6; --p2: #f3eee3; --p3: #a29c90; --mark: rgba(142, 28, 40, 0.42); }
+.gift-body,
+.gift-lid-turn {
+  --print: linear-gradient(transparent, transparent);
+  background: var(--shade), var(--print), linear-gradient(90deg, var(--p1), var(--p2) 40%, var(--p3));
+}
+.gift-body {
+  --shade: linear-gradient(rgba(12, 6, 8, 0.6), transparent 16cqw, transparent 70%, rgba(12, 6, 8, 0.38));
+  position: relative;
+  width: 92%;
+  height: calc(var(--tall) * 1cqw);
+  margin: 38cqw auto 0;
+  border-radius: 0 0 1.5cqw 1.5cqw;
+}
+.pattern-stripes :is(.gift-body, .gift-lid-turn) {
+  --print: repeating-linear-gradient(90deg, transparent 0 5cqw, var(--mark) 5cqw 5.8cqw);
+}
+.pattern-dots :is(.gift-body, .gift-lid-turn) {
+  --print: radial-gradient(circle, var(--mark) 1.5cqw, transparent 1.7cqw) 0 0 / 9cqw 9cqw;
+}
+.gift-lid {
+  position: absolute;
+  inset: 24cqw 0 auto;
+  height: 16cqw;
+}
+.gift-lid-turn {
+  --shade: linear-gradient(rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.05) 30%, rgba(12, 6, 8, 0.24));
+  position: relative;
+  height: 100%;
+  border-radius: 1.5cqw;
+  transform-origin: 50% 100%;
+}
+.ribbon {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 13cqw;
+  translate: -50% 0;
+  background: linear-gradient(90deg, #c79a45, #ffe9b0 35%, #efc874 65%, #a97c2e);
+}
+.gift-body .ribbon::after { /* the lid's shadow falls on it too */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(12, 6, 8, 0.5), transparent 14cqw);
+}
+.ribbon.ribbon-opened {
+  background: linear-gradient(90deg, #c9788a, #ffe4ea 35%, #f5b4c1 65%, #b5647a);
+}
+.ribbon-opened {
+  opacity: 0;
+  transition: opacity 1.2s 0.35s ease;
+}
+.is-opened .ribbon-opened {
+  opacity: 1;
+}
+.gift-bow {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 12cqw);
+  width: 74cqw;
+  aspect-ratio: 140 / 66;
+  margin-left: -37cqw;
+  transform-origin: 50% 62%;
+}
+.gift-bow img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
-/* where the lid meets the box, and the knot, as a share of the whole picture */
-.gift-lid-turn {
-  transform-origin: 50% 47%;
-}
-.gift-box .gift-bow {
-  transform-origin: 50% 33%;
-}
-.gift-lid,
-.gift-lid-turn {
-  position: absolute;
-  inset: 0;
-}
-/* every few seconds the lid gives a little, as if something wants out */
-.gift .gift-lid-turn {
-  animation: lidNudge 5.5s 4s ease-in-out infinite;
+/* now and then a lid gives a little, as if something wants out; not all at once */
+.gift .gift-box:not(.is-opened) .gift-lid-turn {
+  animation: lidNudge 9s 4s ease-in-out infinite;
 }
 @keyframes lidNudge {
-  0%, 12%, 100% { transform: none; }
-  3% { transform: translateY(-3%) rotate(-2.4deg); }
-  6% { transform: none; }
-  9% { transform: translateY(-2%) rotate(1.8deg); }
+  0%, 8%, 100% { transform: none; }
+  2% { transform: translateY(-16%) rotate(-2.4deg); }
+  4% { transform: none; }
+  6% { transform: translateY(-11%) rotate(1.8deg); }
 }
+.gift-1 .gift-box:not(.is-opened) .gift-lid-turn { animation-delay: 7.2s; }
+.gift-2 .gift-box:not(.is-opened) .gift-lid-turn { animation-delay: 9.8s; }
+.gift-3 .gift-box:not(.is-opened) .gift-lid-turn { animation-delay: 5.4s; }
+.gift-4 .gift-box:not(.is-opened) .gift-lid-turn { animation-delay: 11.4s; }
+.gift-5 .gift-box:not(.is-opened) .gift-lid-turn { animation-delay: 8.6s; }
+.gift-6 .gift-box:not(.is-opened) .gift-lid-turn { animation-delay: 12.6s; }
 .gift-open {
   position: fixed;
   inset: 0;
@@ -424,7 +510,7 @@ button:disabled {
   position: fixed;
   left: 50%;
   bottom: 16dvh;
-  width: min(74vw, 46dvh);
+  width: min(74vw, 46dvh, calc(4200dvh / (var(--tall) + 38))); /* tall boxes are drawn narrower */
   translate: -50% 0;
   pointer-events: none;
   will-change: transform, opacity;
@@ -433,10 +519,10 @@ button:disabled {
 .gift-light {
   position: absolute;
   left: 50%;
-  bottom: 48%;
+  bottom: calc(var(--tall) / (var(--tall) + 38) * 100%);
   width: 190%;
   aspect-ratio: 1;
-  translate: -50% 38%;
+  translate: -50% 50%;
   background: radial-gradient(closest-side, rgba(255, 222, 160, 0.95), rgba(255, 196, 110, 0.35) 38%, transparent);
   opacity: 0;
   will-change: opacity;
@@ -470,7 +556,7 @@ button:disabled {
   to { transform: scale(1.5, 0.05); opacity: 0; }
 }
 @keyframes lidUp {
-  to { transform: translateY(-58%); }
+  to { transform: translateY(-350%); }
 }
 @keyframes lidAway {
   45% { opacity: 1; }
@@ -513,97 +599,16 @@ button:disabled {
 .gift-inside > .btn {
   animation: fadeInGift 0.6s 3s ease both;
 }
-.gift-coupons {
-  width: min(100%, 640px);
-  margin-top: 1.4rem;
-  animation: couponsIn 0.8s 2.6s var(--ease) both;
+.gift-coupon {
+  padding-block: clamp(48px, 9vw, 96px);
+  text-align: center;
 }
-@keyframes couponsIn {
-  from { transform: translateY(26px); opacity: 0; }
-}
-.gift-coupons ul {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 1.1rem;
-}
-.coupon {
-  display: block;
-  width: 100%;
-  height: 168px;
-  border: 0;
-  background: none;
-  perspective: 900px;
-  cursor: pointer;
-}
-.coupon.is-open {
-  cursor: default;
-}
-.coupon-turn {
-  position: relative;
-  display: block;
-  height: 100%;
-  transform-style: preserve-3d;
-  transition: transform 0.75s cubic-bezier(0.3, 0.1, 0.15, 1);
-}
-.coupon.is-open .coupon-turn {
-  transform: rotateY(180deg);
-}
-.coupon:active:not(.is-open) .coupon-turn {
-  transform: scale(0.97);
-}
-.coupon-wrap,
-.coupon-card {
-  position: absolute;
-  inset: 0;
-  border-radius: 3px;
-  backface-visibility: hidden;
-}
-/* wrapping paper, with the same satin ribbon as the big box */
-.coupon-wrap {
-  --wrap: #98202e;
-  background:
-    linear-gradient(90deg, transparent calc(50% - 8px), #cdb48c 0, #fff3da 50%, #c3a677 calc(50% + 8px), transparent 0),
-    linear-gradient(transparent calc(50% - 8px), #cdb48c 0, #fff3da 50%, #c3a677 calc(50% + 8px), transparent 0),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.25)),
-    var(--wrap);
-}
-.gift-coupons li:nth-child(3n + 2) .coupon-wrap {
-  --wrap: #1f4d3c;
-}
-.gift-coupons li:nth-child(3n) .coupon-wrap {
-  --wrap: #34527f;
-}
-.coupon-wrap img {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 118px;
-  max-width: none;
-  translate: -50% -30%;
-}
-.coupon-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 14px;
-  background: var(--paper);
-  color: var(--paper-ink);
-  font-family: var(--text);
-  transform: rotateY(180deg);
-}
-.coupon-card b {
-  font-size: 1.5rem;
-  font-weight: 400;
-  line-height: 1.12;
-  letter-spacing: -0.012em;
+.gift-coupon h2 {
+  font-size: clamp(2.7rem, 8vw, 4.6rem);
   color: var(--berry);
 }
-.coupon-card span {
-  font-size: 1.0625rem;
-  line-height: 1.3;
+.gift-letter.gift-coupon p {
+  margin-top: 0.7em;
 }
 /* while the gift covers the page, nothing behind it is painted */
 [data-quiet] body > *,
@@ -673,27 +678,26 @@ button:disabled {
   }
 }
 @media (max-width: 900px) {
+  .gifts {
+    right: calc(15svh + max(-7vw, -34px));
+  }
   .gift {
-    right: calc(18svh - 7vw);
-    bottom: 12px;
-    width: max(96px, 13svh);
+    --box: max(40px, calc(var(--s) * 1svh));
   }
-}
-@media (max-width: 560px) {
-  .gift-coupons ul {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  .gift-0 { --x: -15.4; --y: 1.4; --s: 14; }
+  .gift-1 { --x: -27.4; --y: 1.6; --s: 7; }
+  .gift-2 { --x: -4; --y: 0.8; --s: 8.4; }
+  .gift-3 { --x: 2.6; --y: 1.6; --s: 5.8; }
+  .gift-4 { --x: 7.9; --y: 0.8; --s: 5.6; z-index: 5; }
+  .gift-5 { --x: -23.6; --y: 4.8; --s: 5.6; z-index: 1; }
+  .gift-6 { --x: -5.8; --y: 4.4; --s: 6; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .gift .gift-lid-turn,
+  .gift .gift-box:not(.is-opened) .gift-lid-turn,
   .gift-rise,
   .gift-letter,
-  .gift-coupons,
   .gift-inside > .btn {
     animation: none;
-  }
-  .coupon-turn {
-    transition: none;
   }
   .gift-stage {
     display: none;
@@ -1505,7 +1509,7 @@ button:disabled {
     background-position-x: 62%;
   }
   [data-season='christmas'] .tree {
-    right: -7vw;
+    right: max(-7vw, -34px);
     bottom: 0;
     height: 41svh;
   }

@@ -3,8 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { isChristmasSeason } from '../lib/christmas';
 import { GIFT_COUPONS, GIFT_LETTER, GIFT_VOICE_NOTE } from '../lib/data/gift';
-import GiftBox from './GiftBox';
-import GiftCoupons from './GiftCoupons';
+import GiftBox, { type GiftLook } from './GiftBox';
 
 const STAND_IN = ['This is where your letter goes.', 'The voice note plays underneath it.'];
 
@@ -74,28 +73,50 @@ function VoiceNote({ src }: { src: string }) {
   );
 }
 
-/** The box under the tree in December. Opening it fills the screen. */
+const STORAGE_KEY = 'gifts_opened';
+const MAIN = 'letter';
+const MAIN_LOOK: GiftLook = { paper: 'berry', pattern: 'stripes', tall: 64 };
+
+// One look for each of the smaller boxes; their places are in globals.css.
+const LOOKS: GiftLook[] = [
+  { paper: 'pine', pattern: 'dots', tall: 98 },
+  { paper: 'cream', pattern: 'stripes', tall: 42 },
+  { paper: 'blue', pattern: 'plain', tall: 78 },
+  { paper: 'pine', pattern: 'stripes', tall: 56 },
+  { paper: 'berry', pattern: 'dots', tall: 92 },
+  { paper: 'blue', pattern: 'dots', tall: 108 },
+];
+
+/** The presents under the tree in December. Opening one fills the screen. */
 export default function Gift() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [letter, setLetter] = useState<string[] | null>(null);
-  const [open, setOpen] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [opened, setOpened] = useState<string[]>([]);
 
   useEffect(() => {
     if (!isChristmasSeason()) return;
     if (GIFT_LETTER.length || GIFT_VOICE_NOTE) setLetter(GIFT_LETTER);
     else if (new URLSearchParams(location.search).get('preview') === 'gift') setLetter(STAND_IN);
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
+      if (Array.isArray(saved)) setOpened(saved);
+    } catch {
+      // nothing saved, or storage unavailable: every ribbon starts gold
+    }
   }, []);
 
-  // Before the first paint, so the letter starts exactly at the mouth of the box
+  // Before the first paint, so the paper starts exactly at the mouth of the box
   // whatever its length and the size of the screen.
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
-    if (!open || !dialog) return;
+    if (!openId || !dialog) return;
     dialog.showModal();
     const stage = dialog.querySelector<HTMLElement>('.gift-stage');
+    const body = dialog.querySelector<HTMLElement>('.gift-body');
     const rise = dialog.querySelector<HTMLElement>('.gift-rise');
-    if (stage && rise) {
-      const mouth = stage.offsetTop + stage.offsetHeight * 0.45;
+    if (stage && body && rise) {
+      const mouth = stage.offsetTop + stage.offsetHeight - body.offsetHeight;
       const middle = rise.offsetTop + rise.offsetHeight / 2;
       rise.style.setProperty('--from', `${mouth - middle}px`);
     }
@@ -110,42 +131,86 @@ export default function Gift() {
       root.style.overflow = '';
       window.dispatchEvent(new CustomEvent('site:quiet', { detail: false }));
     };
-  }, [open]);
+  }, [openId]);
 
   if (!letter) return null;
 
+  const gifts = [
+    { id: MAIN, look: MAIN_LOOK, name: 'the big gift' },
+    ...GIFT_COUPONS.slice(0, LOOKS.length).map((coupon, i) => ({
+      id: coupon.title,
+      look: LOOKS[i],
+      name: `small gift ${i + 1}`,
+    })),
+  ];
+  const current = gifts.find((g) => g.id === openId);
+  const coupon = GIFT_COUPONS.find((c) => c.title === openId);
+
+  const open = (id: string) => {
+    setOpenId(id);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...new Set([...opened, id])]));
+    } catch {
+      // still opens for this visit
+    }
+  };
+
+  // The ribbon changes now rather than on opening, when she can see it happen.
+  const handleClose = () => {
+    if (openId) setOpened((ids) => [...new Set([...ids, openId])]);
+    setOpenId(null);
+  };
+
   return (
     <>
-      <button type="button" className="gift" onClick={() => setOpen(true)}>
-        <span className="sr-only">open your gift</span>
-        <GiftBox />
-      </button>
-      {open && (
+      <div className="gifts">
+        {gifts.map(({ id, look, name }, i) => {
+          const isOpened = opened.includes(id);
+          return (
+            <button
+              key={id}
+              type="button"
+              className={`gift gift-${i}`}
+              onClick={() => open(id)}
+              aria-label={isOpened ? `${name}, already opened. open it again` : `open ${name}`}
+            >
+              <GiftBox look={look} opened={isOpened} />
+            </button>
+          );
+        })}
+      </div>
+      {current && (
         <dialog
           ref={dialogRef}
           className="gift-open"
-          aria-label="your gift"
-          onClose={() => setOpen(false)}
+          aria-label={current.name}
+          onClose={handleClose}
         >
-          <div className="gift-stage" aria-hidden="true">
+          <div
+            className="gift-stage"
+            style={{ '--tall': current.look.tall } as React.CSSProperties}
+            aria-hidden="true"
+          >
             <div className="gift-light" />
-            <GiftBox />
+            <GiftBox look={current.look} opened={opened.includes(current.id)} />
           </div>
           <div className="gift-inside">
             <div className="gift-rise">
-              <div className="paper gift-letter">
-                {letter.map((p, i) => (
-                  <p key={i}>{p}</p>
-                ))}
-                {GIFT_VOICE_NOTE && <VoiceNote src={GIFT_VOICE_NOTE} />}
-              </div>
+              {coupon ? (
+                <div className="paper gift-letter gift-coupon">
+                  <h2>{coupon.title}</h2>
+                  <p>{coupon.note}</p>
+                </div>
+              ) : (
+                <div className="paper gift-letter">
+                  {letter.map((p, i) => (
+                    <p key={i}>{p}</p>
+                  ))}
+                  {GIFT_VOICE_NOTE && <VoiceNote src={GIFT_VOICE_NOTE} />}
+                </div>
+              )}
             </div>
-            {GIFT_COUPONS.length > 0 && <GiftCoupons />}
-            <button
-              type="button"
-              className="btn"
-              onClick={() => dialogRef.current?.close()}
-            >
+            <button type="button" className="btn" onClick={() => dialogRef.current?.close()}>
               close
             </button>
           </div>
