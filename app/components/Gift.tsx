@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { isChristmasSeason } from '../lib/christmas';
-import { GIFT_COUPONS, GIFT_LETTER, GIFT_VOICE_NOTE } from '../lib/data/gift';
+import { GIFT_COUPONS, GIFT_LETTER, GIFT_OPENS_AT, GIFT_VOICE_NOTE } from '../lib/data/gift';
 import GiftBox, { type GiftLook } from './GiftBox';
 
 const STAND_IN = ['This is where your letter goes.', 'The voice note plays underneath it.'];
@@ -73,6 +73,42 @@ function VoiceNote({ src }: { src: string }) {
   );
 }
 
+const getPreview = () => new URLSearchParams(location.search).get('preview') ?? '';
+
+const isLocked = () => {
+  const preview = getPreview();
+  if (preview === 'gift') return false;
+  return preview === 'gift-locked' || Date.now() < GIFT_OPENS_AT;
+};
+
+function timeLeft() {
+  const secs = Math.max(0, Math.ceil((GIFT_OPENS_AT - Date.now()) / 1000));
+  const h = Math.floor(secs / 3600);
+  const m = Math.floor((secs % 3600) / 60);
+  return `${h > 0 ? `${h}h ` : ''}${m}m ${secs % 60}s`;
+}
+
+/** Shown for a few seconds after a locked box is tapped. */
+function NotYet({ onDone }: { onDone: () => void }) {
+  const [left, setLeft] = useState(timeLeft);
+
+  useEffect(() => {
+    const tick = setInterval(() => setLeft(timeLeft()), 1000);
+    const done = setTimeout(onDone, 6000);
+    return () => {
+      clearInterval(tick);
+      clearTimeout(done);
+    };
+  }, [onDone]);
+
+  return (
+    <div className="paper gift-wait">
+      <p role="status">not before midnight.</p>
+      <p>{left} to go</p>
+    </div>
+  );
+}
+
 const STORAGE_KEY = 'gifts_opened';
 const MAIN = 'letter';
 const MAIN_LOOK: GiftLook = { paper: 'berry', pattern: 'stripes', tall: 64 };
@@ -93,11 +129,14 @@ export default function Gift() {
   const [letter, setLetter] = useState<string[] | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [opened, setOpened] = useState<string[]>([]);
+  // The locked box she tapped; `n` restarts its wiggle and the message.
+  const [refused, setRefused] = useState<{ id: string; n: number } | null>(null);
+  const clearRefused = useCallback(() => setRefused(null), []);
 
   useEffect(() => {
     if (!isChristmasSeason()) return;
     if (GIFT_LETTER.length || GIFT_VOICE_NOTE) setLetter(GIFT_LETTER);
-    else if (new URLSearchParams(location.search).get('preview') === 'gift') setLetter(STAND_IN);
+    else if (getPreview().startsWith('gift')) setLetter(STAND_IN);
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
       if (Array.isArray(saved)) setOpened(saved);
@@ -147,6 +186,11 @@ export default function Gift() {
   const coupon = GIFT_COUPONS.find((c) => c.title === openId);
 
   const open = (id: string) => {
+    if (isLocked()) {
+      setRefused((was) => ({ id, n: (was?.n ?? 0) + 1 }));
+      return;
+    }
+    setRefused(null);
     setOpenId(id);
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify([...new Set([...opened, id])]));
@@ -174,11 +218,17 @@ export default function Gift() {
               onClick={() => open(id)}
               aria-label={isOpened ? `${name}, already opened. open it again` : `open ${name}`}
             >
-              <GiftBox look={look} opened={isOpened} />
+              <div
+                key={refused?.id === id ? refused.n : 0}
+                className={refused?.id === id ? 'gift-refuse' : undefined}
+              >
+                <GiftBox look={look} opened={isOpened} />
+              </div>
             </button>
           );
         })}
       </div>
+      {refused && <NotYet key={refused.n} onDone={clearRefused} />}
       {current && (
         <dialog
           ref={dialogRef}

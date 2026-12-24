@@ -489,6 +489,30 @@ button:disabled {
 .gift-4 .gift-box:not(.is-opened) .gift-lid-turn { animation-delay: 11.4s; }
 .gift-5 .gift-box:not(.is-opened) .gift-lid-turn { animation-delay: 8.6s; }
 .gift-6 .gift-box:not(.is-opened) .gift-lid-turn { animation-delay: 12.6s; }
+.gift-refuse {
+  animation: giftRefuse 0.45s ease-in-out;
+}
+@keyframes giftRefuse {
+  20%, 60% { transform: rotate(-3deg); }
+  40%, 80% { transform: rotate(3deg); }
+}
+.gift-wait {
+  position: absolute;
+  z-index: 12;
+  left: var(--gutter);
+  bottom: 3svh;
+  padding: 0.9rem 1.3rem;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  animation: waitIn 0.4s var(--ease);
+}
+.gift-wait p:first-child {
+  font-size: 1.5rem;
+  color: var(--berry);
+}
+@keyframes waitIn {
+  from { transform: translateY(14px); opacity: 0; }
+}
 .gift-open {
   position: fixed;
   inset: 0;
@@ -684,6 +708,9 @@ button:disabled {
   .gift {
     --box: max(40px, calc(var(--s) * 1svh));
   }
+  .gift-wait {
+    bottom: 20svh; /* the boxes fill the snow here */
+  }
   .gift-0 { --x: -15.4; --y: 1.4; --s: 14; }
   .gift-1 { --x: -27.4; --y: 1.6; --s: 7; }
   .gift-2 { --x: -4; --y: 0.8; --s: 8.4; }
@@ -694,6 +721,8 @@ button:disabled {
 }
 @media (prefers-reduced-motion: reduce) {
   .gift .gift-box:not(.is-opened) .gift-lid-turn,
+  .gift-refuse,
+  .gift-wait,
   .gift-rise,
   .gift-letter,
   .gift-inside > .btn {

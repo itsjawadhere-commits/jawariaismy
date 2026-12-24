@@ -1,6 +1,10 @@
 // The presents under the tree. The big box holds the letter and voice note.
 // None of them appear until one of those is here; ?preview=gift shows them all
-// with a stand-in letter.
+// early and unlocked, ?preview=gift-locked shows them still locked.
+// Until this moment the boxes only wiggle and say how long is left.
+// Midnight as December 25 begins in Pakistan (+05:00).
+export const GIFT_OPENS_AT = Date.parse('2026-12-25T00:00:00+05:00');
+
 export const GIFT_LETTER: string[] = [];
 export const GIFT_VOICE_NOTE: string | null = null; // e.g. '/gift/voice-note.mp3'
 
